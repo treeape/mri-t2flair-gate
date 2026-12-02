@@ -1,1 +1,4 @@
 日期,会话ID,GPU,CU速率,时长h,CU消耗,用途,run_id
+2026-12-02,p0-colab-cpu-smoke,CPU,0.08,0.23,0.0184,Colab CPU 冒烟（约 14 分钟。速率由双会话和单会话的面板读数差估算）,P0_cpu_smoke
+2026-12-02,p0-colab-cpu-msd,CPU,0.08,0.322503,0.025800,Colab CPU 下载与复核 MSD（按面板速率和会话时长估算）,P0_msd_A
+2026-12-02,5dbc35b1c611,NVIDIA L4,4.8,0.016821,0.080740,P0 BF16 吞吐（按 v1.0 参考速率和从连接请求到实测结束的时长估算）,P0_unet_throughput

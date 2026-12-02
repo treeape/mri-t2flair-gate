@@ -1,0 +1,32 @@
+{
+  "source": "https://msd-for-monai.s3-us-west-2.amazonaws.com/Task01_BrainTumour.tar",
+  "bytes": 7608266240,
+  "archive": "Task01_BrainTumour.tar",
+  "sha256": "d423911308d2ae5396d9c6bf4fad2b68cfde2dd09044269da9c0d639c22753c4",
+  "imagesTr": 484,
+  "labelsTr": 484,
+  "modality": {
+    "0": "FLAIR",
+    "1": "T1w",
+    "2": "t1gd",
+    "3": "T2w"
+  },
+  "labels": {
+    "0": "background",
+    "1": "edema",
+    "2": "non-enhancing tumor",
+    "3": "enhancing tumour"
+  },
+  "numpy": "2.4.6",
+  "split_counts": {
+    "train": 338,
+    "val": 73,
+    "test": 73,
+    "pilot_train": 40,
+    "pilot_val": 10,
+    "val_monitor": 20
+  },
+  "verified_at": "2026-12-02T15:21:35.874Z",
+  "partner_checksum": "pending",
+  "partner_split": "pending"
+}
