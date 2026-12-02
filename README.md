@@ -13,7 +13,7 @@ python -m scripts.p0_benchmark --device cpu
 
 ## P0 Colab
 
-打开 [成员 A notebook](notebooks/colab_A.ipynb) 并填写私有仓库的 HTTPS clone 地址。先使用 CPU 运行时验证 Drive 挂载、仓库克隆、依赖安装和 `logs/pip_freeze_colab.txt` 的生成。GPU 测试使用 T4 或 L4，200 步 AMP 吞吐、峰值显存、资源面板速率和估算 CU 记录在 `MRI_T2FLAIR_shared/logs/`。
+打开 [成员 A notebook](notebooks/colab_A.ipynb) 并配置 `GITHUB_TOKEN` 以只读方式克隆私有仓库。先使用 CPU 运行时验证 Drive 挂载、仓库克隆、依赖安装和 `logs/pip_freeze_colab.txt` 的生成。GPU 测试使用 T4 或 L4，200 步 AMP 吞吐、峰值显存、资源面板速率和估算 CU 记录在 `MRI_T2FLAIR_shared/logs/`。
 
 ## P0 数据复核
 
