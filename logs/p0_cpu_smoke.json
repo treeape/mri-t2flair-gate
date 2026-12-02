@@ -1,0 +1,29 @@
+{
+  "run_id": "P0_cpu_smoke",
+  "device": "cpu",
+  "gpu": null,
+  "torch": "2.13.0",
+  "cuda": null,
+  "precision": "torch.float32",
+  "input_shape": [
+    1,
+    3,
+    240,
+    240
+  ],
+  "output_shape": [
+    1,
+    2,
+    240,
+    240
+  ],
+  "parameters": 7763074,
+  "optimizer": "AdamW",
+  "warmup_steps": 0,
+  "timed_steps": 1,
+  "timed_seconds": 0.2986122081056237,
+  "iterations_per_second": 3.348824906871472,
+  "peak_allocated_mib": null,
+  "peak_reserved_mib": null,
+  "final_smoke_loss": 0.47936007380485535
+}
