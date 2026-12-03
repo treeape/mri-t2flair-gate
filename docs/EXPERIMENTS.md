@@ -11,3 +11,4 @@
 | 2026-12-03 | P1_interface_cpu | P1 | 验证数据、模型、预测导出与过拟合入口 | 本地 CPU，合成 `proc_v1` 病例 | [接口测试](../tests/test_p1_interfaces.py) | 6 项测试通过。另用实际 U-Net 权重在合成病例上核对全 155 层的 `mu`、`b`、脑掩膜和权重 SHA-256 | 否 |
 | 2026-12-03 | P1_proc_v1 | P1 | 生成预处理数据并核验方向、配对、归一化与掩膜 | 约定 §1.6，先做 5 例，全量用 2 个 CPU worker | [归一化参数](../data/norm_params.csv)、[质控报告](../results/qc/qc_report.md)、[交接](../handoff/20261203_B_to_A_P1.md) | 484 例归档，逐例回读。14 例共 99 个掩膜外标签体素已回查原始数据 | Data 与质控 |
 | 2026-12-03 | DUMMY_identity | P1 | 在 B 端用 A 的导出器运行三例真实病例的导出、融合与评价 | pilot_val 前三例，阈值来自 73 例验证集 | [逐例指标](../results/qc/identity/metrics.csv)、[空间定位](../results/qc/identity/summary.md) | 全链路跑通，脑室假高信号可见。等待 A 的独立导出和两例过拟合记录 | 接口自检 |
+| 2026-12-03 | P1_A_handoff_recheck | P1 / G1 | 用 A 的三例导出独立复算，复核两例过拟合日志 | A 导出 d2da998，B 评价 d7307e8，验证集 P99，CPU | [G1 回执](../handoff/20261203_B_to_A_G1.md)、[复核记录](../results/qc/g1/verification.json) | 三例评价 CSV 与叠加图逐字节一致；300 步训练的前后 30 步平均 L1 为 0.18990、0.10149。G1 技术复核通过 | 接口自检 |
