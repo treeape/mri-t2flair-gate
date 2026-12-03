@@ -1,4 +1,4 @@
-"""Export P1 identity or U-Net predictions in the v1.0 format."""
+"""Export identity or U-Net validation predictions in the v1.0 format."""
 
 import argparse
 from contextlib import contextmanager
@@ -18,6 +18,7 @@ import numpy as np
 import torch
 
 from src.data.dataset import MODALITIES, VOLUME_SHAPE, read_case, split_cases, stack_slices
+from src.infer.mc_dropout import mean_variance
 from src.models.unet import UNet
 
 
@@ -51,15 +52,25 @@ def _predict(
     keys: tuple[str, ...],
     batch_size: int,
     device: torch.device,
+    mc_passes: int = 0,
+    amp_dtype: torch.dtype | None = None,
 ) -> dict[str, np.ndarray]:
     outputs = {key: np.empty(VOLUME_SHAPE, dtype=np.float32) for key in keys}
     for start in range(0, VOLUME_SHAPE[0], batch_size):
         stop = min(start + batch_size, VOLUME_SHAPE[0])
         inputs = torch.from_numpy(stack_slices(volumes, range(start, stop))).to(device)
-        prediction = model(inputs).float()
-        for key, result in outputs.items():
-            values = prediction[:, 1].clamp(-7, 2).exp() if key == "b" else prediction[:, 0]
-            result[start:stop] = values.cpu().numpy()
+        if device.type == "cuda":
+            inputs = inputs.contiguous(memory_format=torch.channels_last)
+        with torch.autocast(device.type, dtype=amp_dtype, enabled=amp_dtype is not None):
+            prediction = model(inputs).float()
+            for key, result in outputs.items():
+                if key == "mc_var":
+                    values = mean_variance(model, inputs, mc_passes)
+                elif key == "b":
+                    values = prediction[:, 1].clamp(-7, 2).exp()
+                else:
+                    values = prediction[:, 0]
+                result[start:stop] = values.cpu().numpy()
     return outputs
 
 
@@ -78,17 +89,24 @@ def export_predictions(
     device_name: str = "cpu",
     batch_size: int = 8,
     cu_used: float = 0.0,
+    mc_passes: int = 0,
+    amp_dtype: torch.dtype | None = None,
+    source_commit: str | None = None,
+    training_hours: float = 0.0,
+    cu_per_hour: float = 0.0,
 ) -> Path:
     if split not in P1_SPLITS:
         raise ValueError(f"P1 only exports {', '.join(P1_SPLITS)}")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id):
         raise ValueError(f"Invalid run ID: {run_id!r}")
-    if not keys or set(keys) - {"x", "mu", "b"} or len(keys) != len(set(keys)):
-        raise ValueError("Choose distinct prediction keys from x, mu, b")
+    if not keys or set(keys) - {"x", "mu", "b", "mc_var"} or len(keys) != len(set(keys)):
+        raise ValueError("Choose distinct prediction keys from x, mu, b, mc_var")
+    if (mc_passes == 0 and "mc_var" in keys) or (mc_passes and (mc_passes < 2 or "mc_var" not in keys)):
+        raise ValueError("Exporting mc_var requires at least two MC passes")
     if batch_size < 1 or (epoch is not None and epoch < 0):
         raise ValueError("Batch size must be positive and epoch must be nonnegative")
-    if not math.isfinite(cu_used) or cu_used < 0:
-        raise ValueError("CU usage must be finite and nonnegative")
+    if any(not math.isfinite(value) or value < 0 for value in (cu_used, training_hours, cu_per_hour)):
+        raise ValueError("Training time, CU usage, and CU rate must be finite and nonnegative")
 
     case_ids = split_cases(split_file, split)
     model = None
@@ -115,6 +133,8 @@ def export_predictions(
             epoch = int(payload.get("epoch", 0))
         model = UNet(in_channels=3 * len(input_keys)).to(device)
         model.load_state_dict(state)
+        if device.type == "cuda":
+            model.to(memory_format=torch.channels_last)
         model.eval()
 
     start = perf_counter()
@@ -125,14 +145,16 @@ def export_predictions(
     model_metadata = {
         "run_id": run_id,
         "contract_version": "v1.0",
-        "git_commit": _git_commit(),
+        "git_commit": source_commit if source_commit is not None else _git_commit(),
         "config": str(config) if config is not None else "",
         "ckpt_path": str(ckpt) if ckpt is not None else "",
         "ckpt_sha256": checkpoint_sha,
         "epoch": epoch or 0,
         "seed": 42,
-        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else "CPU",
+        "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else device.type.upper(),
     }
+    if mc_passes:
+        model_metadata["mc_passes"] = mc_passes
     with _lock_run(run_root / ".export.lock"):
         previous = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         mismatched = [key for key, value in model_metadata.items() if previous.get(key) != value]
@@ -161,7 +183,7 @@ def export_predictions(
                     predictions = {"x": arrays["t2"]}
                 else:
                     inputs = tuple(arrays[key] for key in input_keys)
-                    predictions = _predict(model, inputs, keys, batch_size, device)
+                    predictions = _predict(model, inputs, keys, batch_size, device, mc_passes, amp_dtype)
                 masked = {
                     key: np.where(arrays["brain"], values, 0).astype(np.float16)
                     for key, values in predictions.items()
@@ -177,10 +199,11 @@ def export_predictions(
                 staged.rename(destination)
             if split not in splits:
                 splits.append(split)
+            export_hours = (perf_counter() - start) / 3600
             metadata = {
                 **model_metadata,
-                "wall_time_h": previous.get("wall_time_h", 0.0) + (perf_counter() - start) / 3600,
-                "cu_used": previous.get("cu_used", 0.0) + cu_used,
+                "wall_time_h": previous.get("wall_time_h", training_hours) + export_hours,
+                "cu_used": previous.get("cu_used", 0.0) + cu_used + export_hours * cu_per_hour,
                 "splits_exported": splits,
                 "created_at": previous.get("created_at", datetime.now(timezone.utc).isoformat()),
             }

@@ -43,3 +43,14 @@ python -m unittest discover -s tests -v
 ```
 
 本地测试使用合成 `proc_v1` 病例核对轴向、通道顺序、掩膜、输出格式和训练诊断文件。
+
+## P2 预实验
+
+`proc/` 包含 `data/split.json` 指定的 40 例 `pilot_train` 和 10 例 `pilot_val`。训练设置固定于 [P2 配置](configs/p2_pilot.json)。在 Colab 中将工作目录指向项目的 Drive，切片缓存放在运行时本地磁盘。把资源面板显示的每小时 CU 速率传给 `--cu_per_hour`，用于估算各 run 的用量。
+
+```bash
+python -m src.train.p2_pilot --proc_root proc --work_root /content/p2_work --cache_root /content/p2_cache
+python -m scripts.package_p2 --proc_root proc --work_root /content/p2_work
+```
+
+训练逐轮保存 checkpoint 和日志。中断后在同一提交、配置与病例划分下重跑第一条命令。打包前逐例验证形状、类型、脑掩膜和数组键，压缩包包含八个 run 的 `pilot_val` 预测、`run_meta.json`、逐轮记录和学习曲线。
