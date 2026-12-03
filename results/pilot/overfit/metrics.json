@@ -1,0 +1,15 @@
+{
+  "case_ids": [
+    "BRATS_434",
+    "BRATS_295"
+  ],
+  "steps": 300,
+  "batch_size": 1,
+  "seed": 42,
+  "probe_z": [
+    65,
+    74
+  ],
+  "initial_probe_mae": 0.39237266778945923,
+  "final_probe_mae": 0.10352753847837448
+}
