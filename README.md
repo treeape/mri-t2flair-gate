@@ -24,3 +24,22 @@ python scripts/verify_g0_data.py data/raw/Task01_BrainTumour.tar
 ```
 
 复核器读取归档内的病例文件索引与 `dataset.json`，独立重跑种子为 42 的划分。退出码 0 表示双方结果一致，1 表示校验失败，2 表示本地归档检查已通过但 B 侧文件待交付。
+
+## P1 数据接口联调
+
+B 的 `proc_v1` 解包后，将包含病例 `.npz` 的目录传给 `--proc_root`。先交付五例即可启动真实数据联调。当前 `pilot_val` 前三例为 `BRATS_029`、`BRATS_429`、`BRATS_210`，`pilot_train` 前两例为 `BRATS_434`、`BRATS_295`。
+
+```bash
+python -m src.infer.export_preds --run_id DUMMY_identity --split pilot_val --keys x --proc_root proc
+python -m src.train.p1_overfit --proc_root proc
+```
+
+第一条命令导出 `preds/DUMMY_identity/pilot_val/` 下的三例预测和 run 目录中的 `run_meta.json`。每例保留全部 155 层，应用脑掩膜，输出 `float16` 的 `x`。P1 的导出范围为 `pilot_val` 和 `val`。
+
+第二条命令用两例训练病例在本地 CPU 做 300 步脑内 L1 检查。诊断结果写入 `results/pilot/overfit/`。训练读取使用 `data/cache/p1/` 下的本地 `.npy` 内存映射，并筛选脑区面积至少 5% 的轴位切片。
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+本地测试使用合成 `proc_v1` 病例核对轴向、通道顺序、掩膜、输出格式和训练诊断文件。
