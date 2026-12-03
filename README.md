@@ -54,3 +54,7 @@ python -m scripts.package_p2 --proc_root proc --work_root /content/p2_work
 ```
 
 训练逐轮保存 checkpoint 和日志。中断后在同一提交、配置与病例划分下重跑第一条命令。打包前逐例验证形状、类型、脑掩膜和数组键，压缩包包含八个 run 的 `pilot_val` 预测、`run_meta.json`、逐轮记录和学习曲线。
+
+## 成员间文件交接
+
+A 和 B 通过夸克网盘交接数据归档、预测包等大文件。交接文档、SHA-256 校验文件和小型日志直接通过微信发送。收到归档后，先按随附的 SHA-256 核对，再解压使用。
