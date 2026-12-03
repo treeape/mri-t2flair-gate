@@ -1,0 +1,17 @@
+{
+  "run_id": "DUMMY_identity",
+  "contract_version": "v1.0",
+  "git_commit": "d2da998b62702fc2344958476c3bf5f0cbbbe89b",
+  "config": "",
+  "ckpt_path": "",
+  "ckpt_sha256": "",
+  "epoch": 0,
+  "seed": 42,
+  "gpu": "CPU",
+  "wall_time_h": 0.0002094467777775814,
+  "cu_used": 0.0,
+  "splits_exported": [
+    "pilot_val"
+  ],
+  "created_at": "2026-12-03T05:50:51.976268+00:00"
+}

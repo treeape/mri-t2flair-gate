@@ -19,3 +19,6 @@ __pycache__/
 *.pt
 *.pth
 *.ckpt
+/tmp/
+/handoff/*.zip
+.pytest_cache/

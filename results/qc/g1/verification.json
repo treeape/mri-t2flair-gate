@@ -1,0 +1,65 @@
+{
+  "source_zip_sha256": "a45c77d38478f9e9ae0ec1e73b03500420f6525c809abdb9186e1e818143109a",
+  "proc_v1_bytes": 3040256000,
+  "proc_v1_sha256": "f61a85d528ba7ba26dba9fc6f8590ed3d359b184bd3aeaf9d719e675da91b9c6",
+  "A_export_commit": "d2da998b62702fc2344958476c3bf5f0cbbbe89b",
+  "case_checks": {
+    "BRATS_029": {
+      "A_prediction_sha256": "1eef39ad152e755b6b189f26fc1f506dcb93a5e901b29ca56597f8fa17f48df8",
+      "B_prediction_sha256": "92f02e511021317104769ce4a7f7328d4dfb94a462c41d6dcfb5f9f141497ac4",
+      "shared_x_npy_sha256": "3e1f57aedb6996b7135b87713afd656030967b17513d056312f28ea01e13475d",
+      "container_bytes_different": 1,
+      "prediction_bytes": 2445894,
+      "FH_vol": 25088,
+      "FH_near_CSF_fraction": 0.9773995535714286,
+      "matching_overlay_sha256": "0617d669692e4e96e3d6cbca5f501dc26ef92b6bc70b4c1c3ec103c4f55af94b"
+    },
+    "BRATS_429": {
+      "A_prediction_sha256": "763fa214625c1bf0eb525de624863d00ac4c3df1486a7621223abecc6fb5f5c4",
+      "B_prediction_sha256": "56e3b640a64abeb514f53544d1ad6e0b8f6c4dd82ae088be2be89330a48305c8",
+      "shared_x_npy_sha256": "36a6e27f2ba157a3a9d6db18edaf35d5b2f3ae24436e755831042b284ca2bf91",
+      "container_bytes_different": 1,
+      "prediction_bytes": 2110072,
+      "FH_vol": 7664,
+      "FH_near_CSF_fraction": 0.9956941544885177,
+      "matching_overlay_sha256": "637b992cbf7af6fd95ba05733f272bbcdabc3c33359bfff1b2b82c2e26fe9827"
+    },
+    "BRATS_210": {
+      "A_prediction_sha256": "60901528027bba07ed934b3300cacdaff9b69772b3d76d515d5ec663f613d317",
+      "B_prediction_sha256": "c8ee92fad0f9af4cb89e125d28892c4d633a89da1b608ed00c732dcc0d6a1910",
+      "shared_x_npy_sha256": "7bc0af063bb18600d6f79ab89c8c2d439d655b510a504823deb7e7cd4a974937",
+      "container_bytes_different": 1,
+      "prediction_bytes": 2291097,
+      "FH_vol": 54613,
+      "FH_near_CSF_fraction": 1.0,
+      "matching_overlay_sha256": "278bc301985e1344f6e4bf90dcf5d93c761d38ff196037662187d522e623a465"
+    }
+  },
+  "overfit": {
+    "case_ids": [
+      "BRATS_434",
+      "BRATS_295"
+    ],
+    "steps": 300,
+    "batch_size": 1,
+    "seed": 42,
+    "probe_z": [
+      65,
+      74
+    ],
+    "initial_probe_mae": 0.39237266778945923,
+    "final_probe_mae": 0.10352753847837448,
+    "mean_first30_l1": 0.18989943365255993,
+    "mean_last30_l1": 0.10149009451270104,
+    "probe_mae_relative_decrease": 0.7361499743047197
+  },
+  "evaluation": {
+    "metrics_csv_sha256": "acdc89fc41033d4bd0538a9c2b697d0c9d69e6bc18ec88f76c8e367f9bc92fce",
+    "identical_csv_bytes": true,
+    "cases": 3,
+    "columns": 21,
+    "threshold": 0.82568359375,
+    "threshold_n_cases": 73,
+    "threshold_n_voxels": 85744554
+  }
+}
