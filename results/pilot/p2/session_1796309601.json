@@ -1,0 +1,10 @@
+{
+  "gpu": "Tesla T4",
+  "status": "complete",
+  "runtime_seconds_before_flush": 6268.480831588,
+  "cu_per_hour": 2.0,
+  "cu_estimate_before_flush": 3.482489350882222,
+  "hard_cap_cu": 20,
+  "git_commit": "3919d9c45ad7094e9f84f4f90af54e696e62900d",
+  "colab_timestamp_utc": "2026-12-03T14:53:21.795568+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "run_id": "S_t2_w1_s42",
+  "contract_version": "v1.0",
+  "git_commit": "3919d9c45ad7094e9f84f4f90af54e696e62900d",
+  "config": "configs/p2_pilot.json",
+  "ckpt_path": "/content/drive/MyDrive/MRI_T2FLAIR_shared/A_p2_pilot_20261203/ckpt/S_t2_w1_s42/last.pt",
+  "ckpt_sha256": "5c232d68455afda6b1fcab44bea0aa2334727a48897f26d04389eed5e6f0e960",
+  "epoch": 8,
+  "seed": 42,
+  "gpu": "Tesla T4",
+  "wall_time_h": 0.311682105813889,
+  "cu_used": 0.623364211627778,
+  "splits_exported": [
+    "pilot_val"
+  ],
+  "created_at": "2026-12-03T14:32:49.948061+00:00"
+}
