@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.tar
+*.nii
+*.nii.gz
+*.npz
+*.pt
+*.pth
+/raw/
+/Task01_BrainTumour/
+/proc/
+/preds/
+/ckpt/
