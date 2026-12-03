@@ -1,0 +1,3 @@
+# Keep checksummed text files byte-identical on Windows and Linux.
+data/split.json text eol=lf
+data/checksums.txt text eol=lf

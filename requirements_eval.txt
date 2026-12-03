@@ -1,0 +1,13 @@
+# B evaluation environment, Python 3.11.
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==1.26.4
+scipy==1.13.1
+nibabel==5.3.2
+pandas==2.2.3
+scikit-image==0.24.0
+scikit-learn==1.5.2
+matplotlib==3.9.4
+PyYAML==6.0.2
+tqdm==4.67.1
+torch==2.8.0+cpu
+pytest==8.3.5

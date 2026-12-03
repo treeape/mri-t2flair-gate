@@ -27,6 +27,10 @@
     "val_monitor": 20
   },
   "verified_at": "2026-12-02T15:21:35.874Z",
-  "partner_checksum": "pending",
-  "partner_split": "pending"
+  "partner_checksum": "matched",
+  "partner_split": "matched",
+  "partner_split_sha256": "ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032",
+  "partner_branch": "b/p0-data",
+  "partner_git_commit": "903ebf54eafeaa84bf8d63cc37d26477a6ab2b3c",
+  "partner_verified_on": "2026-12-03"
 }
