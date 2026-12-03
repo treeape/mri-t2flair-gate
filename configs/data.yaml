@@ -1,0 +1,8 @@
+contract_version: v1.0
+preprocess_version: proc_v1
+proc_root: proc
+split_json: data/split.json
+threshold_split: val
+threshold_percentile: 99
+delta: 0.10
+v_min: 10
