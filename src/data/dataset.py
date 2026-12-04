@@ -40,6 +40,15 @@ def split_cases(split_file: Path, split: str) -> tuple[str, ...]:
     return tuple(case_ids)
 
 
+def p3_cohorts(split_file: Path) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    train, monitor, val = (split_cases(split_file, name) for name in ("train", "val_monitor", "val"))
+    if (len(train), len(monitor), len(val)) != (338, 20, 73):
+        raise ValueError("P3 requires 338 training, 20 monitoring and 73 validation subjects")
+    if set(train) & set(val) or not set(monitor) <= set(val):
+        raise ValueError("P3 training and validation must be disjoint, with monitoring inside validation")
+    return train, monitor, val
+
+
 def _case_path(proc_root: Path, case_id: str) -> Path:
     if not _valid_case_id(case_id):
         raise ValueError(f"Invalid proc_v1 case ID: {case_id!r}")
@@ -112,9 +121,13 @@ class SliceDataset(Dataset):
         cache_root: Path,
         modalities: str = "t2",
         augment: bool = False,
+        target_key: str = "flair",
     ) -> None:
-        self.input_keys = MODALITIES[modalities]
-        self.keys = (*self.input_keys, "flair", "brain")
+        self.input_keys = ("flair",) if modalities == "flair" else MODALITIES[modalities]
+        if target_key not in {"flair", "label"}:
+            raise ValueError("Choose FLAIR or the foreground label as the slice target")
+        self.target_key = target_key
+        self.keys = tuple(dict.fromkeys((*self.input_keys, target_key, "brain")))
         self.augment = augment
         self.index: list[tuple[str, int]] = []
         self.case_paths: dict[str, Path] = {}
@@ -140,7 +153,10 @@ class SliceDataset(Dataset):
         }
         volumes = tuple(arrays[key] for key in self.input_keys)
         inputs = torch.from_numpy(stack_slices(volumes, [z])[0])
-        target = torch.from_numpy(arrays["flair"][z:z + 1].astype(np.float32))
+        target_plane = arrays[self.target_key][z:z + 1]
+        if self.target_key == "label":
+            target_plane = target_plane > 0
+        target = torch.from_numpy(target_plane.astype(np.float32))
         brain = torch.from_numpy(arrays["brain"][z:z + 1].copy())
         if self.augment and torch.rand(()).item() < 0.5:
             # Stored spatial axes are (x, y), with RAS x running left to right.

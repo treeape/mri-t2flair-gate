@@ -55,6 +55,17 @@ python -m scripts.package_p2 --proc_root proc --work_root /content/p2_work
 
 训练逐轮保存 checkpoint 和日志。中断后在同一提交、配置与病例划分下重跑第一条命令。打包前逐例验证形状、类型、脑掩膜和数组键，压缩包包含八个 run 的 `pilot_val` 预测、`run_meta.json`、逐轮记录和学习曲线。
 
+## P3 正式训练
+
+P3 使用固定的 338 例 `train`、20 例 `val_monitor` 和 73 例 `val`。切片阈值沿用 P2。SEG 使用真实 FLAIR、前景标签和脑内 Dice+BCE，优化器为 AdamW，学习率为 2 × 10⁻⁴，采用余弦退火，保存 `val_monitor` Dice 最高的权重。 [G2 决策](docs/decisions/G2.md) · [参数配置](configs/p3_production.json)
+
+```bash
+python -m scripts.stage_p3_inputs /path/to/proc_v1.tar data/raw/p3_production/20261204_P3_train_val_proc_v1.tar
+python -m scripts.make_p3_colab --data data/raw/p3_production/20261204_P3_train_val_proc_v1.tar --cu-limit 70
+```
+
+把生成的病例和源码 TAR 上传到 A 的 `MRI_T2FLAIR_shared` 文件夹，用 Colab 打开生成的 `20261204_P3_formal.ipynb`。默认采用 T4，按 `C`、`S_w1`、`SEG`、`S_w3`、可选的 `S_w0.3`、`export` 顺序，每次运行一个步骤。中断后重跑同一步骤，权重和逐轮日志从 Drive 恢复。若跳过可选消融，导出时设置 `EXPORT_W03 = False`。会话日志、验证集预测包和 SHA-256 输出到 `A_p3_production_20261204`。
+
 ## 成员间文件交接
 
 A 和 B 通过夸克网盘交接数据归档、预测包等大文件。交接文档、SHA-256 校验文件和小型日志直接通过微信发送。收到归档后，先按随附的 SHA-256 核对，再解压使用。

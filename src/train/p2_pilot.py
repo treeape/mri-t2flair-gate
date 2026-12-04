@@ -40,6 +40,15 @@ def batch_inputs(slices: torch.Tensor, device: torch.device) -> torch.Tensor:
     return slices.contiguous(memory_format=torch.channels_last) if device.type == "cuda" else slices
 
 
+def configure_device(device: torch.device) -> torch.dtype | None:
+    torch.set_num_threads(min(4, torch.get_num_threads()))
+    if device.type != "cuda":
+        return None
+    torch.backends.cudnn.benchmark = True
+    torch.backends.cuda.matmul.allow_tf32 = True
+    return torch.bfloat16 if torch.cuda.get_device_capability(device)[0] >= 8 else torch.float16
+
+
 def train_epoch(
     model: UNet,
     loader: DataLoader,
@@ -51,7 +60,7 @@ def train_epoch(
     laplace: bool = False,
     discriminator: PatchGAN | None = None,
     discriminator_optimizer: torch.optim.Optimizer | None = None,
-    adv_weight: int = 0,
+    adv_weight: float = 0,
     l1_weight: int = 100,
 ) -> dict[str, float]:
     model.train()
@@ -138,6 +147,14 @@ def write_history(path: Path, history: list[dict]) -> None:
     staged.replace(path)
 
 
+def recover_selection(selected: Path, selected_epoch: int | None) -> None:
+    pending = selected.with_name(f"{selected.stem}.pending.pt")
+    if selected_epoch is not None and pending.is_file():
+        candidate = torch.load(pending, map_location="cpu", weights_only=True)
+        if candidate["epoch"] == selected_epoch:
+            pending.replace(selected)
+
+
 def fit(
     run_id: str,
     kind: str,
@@ -153,22 +170,32 @@ def fit(
     split_sha256: str,
     *,
     c_best: Path | None = None,
-    adv_weight: int = 0,
+    adv_weight: float = 0,
+    validation_split: str = "pilot_val",
+    input_sha256: str | None = None,
 ) -> tuple[Path, list[dict]]:
     directory.mkdir(parents=True, exist_ok=True)
     latest = directory / "latest.pt"
     selected = directory / ("best.pt" if kind == "C" else "last.pt")
+    pending = selected.with_name(f"{selected.stem}.pending.pt")
+    metric = f"{validation_split}_brain_mae"
     signature = {
         "run_id": run_id,
         "git_commit": source_commit,
         "split_sha256": split_sha256,
         "config": config,
     }
+    if input_sha256 is not None:
+        signature.update({"input_sha256": input_sha256, "validation_split": validation_split})
+        if c_best is not None:
+            signature["c_best_sha256"] = hashlib.sha256(c_best.read_bytes()).hexdigest()
     previous = torch.load(latest, map_location="cpu", weights_only=True) if latest.exists() else {}
     if previous and previous["signature"] != signature:
         raise ValueError(f"{latest}: configuration, code, or split changed")
     total_epochs = config["gan_epochs"] if kind == "S" else config["regression_epochs"]
     history = previous.get("history", [])
+    selected_epoch = previous.get("selected_epoch")
+    recover_selection(selected, selected_epoch)
     if len(history) == total_epochs and selected.is_file():
         write_history(directory / "epochs.csv", history)
         return selected, history
@@ -206,7 +233,7 @@ def fit(
 
     if len(history) == total_epochs:
         raise RuntimeError(f"{selected}: selected weights missing for a completed run")
-    best_mae = min((row["pilot_val_brain_mae"] for row in history), default=float("inf"))
+    best_mae = min((row[metric] for row in history), default=float("inf"))
     for epoch in range(len(history) + 1, total_epochs + 1):
         epoch_seed = config["seed"] + epoch - 1
         torch.manual_seed(epoch_seed)
@@ -239,7 +266,7 @@ def fit(
             "epoch": epoch,
             "objective": "gan" if kind == "S" else ("laplace_nll" if laplace else "l1"),
             **losses,
-            "pilot_val_brain_mae": mae,
+            metric: mae,
             "lr": lr,
             "train_slices": len(dataset),
             "train_seconds": train_seconds,
@@ -251,8 +278,10 @@ def fit(
         }
         history.append(row)
         weights = {"model": model.state_dict(), "epoch": epoch}
-        if (kind == "C" and mae < best_mae) or (kind != "C" and epoch == total_epochs):
-            save_checkpoint(weights, selected)
+        is_selected = (kind == "C" and mae < best_mae) or (kind != "C" and epoch == total_epochs)
+        if is_selected:
+            save_checkpoint(weights, pending)
+            selected_epoch = epoch
             best_mae = mae
         save_checkpoint({
             **weights,
@@ -265,7 +294,10 @@ def fit(
                 discriminator_optimizer.state_dict() if discriminator_optimizer is not None else None
             ),
             "history": history,
+            "selected_epoch": selected_epoch,
         }, latest)
+        if is_selected:
+            pending.replace(selected)
         write_history(directory / "epochs.csv", history)
         print(f"{run_id} {epoch}/{total_epochs} {row['objective']}={losses['loss']:.5f} "
               f"val_mae={mae:.5f} {row['train_slices_per_second']:.1f} slices/s", flush=True)
@@ -277,12 +309,7 @@ def run(args: argparse.Namespace) -> None:
     source_commit = args.source_commit if args.source_commit else _git_commit()
     split_sha256 = hashlib.sha256(args.split_file.read_bytes()).hexdigest()
     device = torch.device(args.device)
-    torch.set_num_threads(min(4, torch.get_num_threads()))
-    amp_dtype = None
-    if device.type == "cuda":
-        amp_dtype = torch.bfloat16 if torch.cuda.get_device_capability(device)[0] >= 8 else torch.float16
-        torch.backends.cudnn.benchmark = True
-        torch.backends.cuda.matmul.allow_tf32 = True
+    amp_dtype = configure_device(device)
     train = split_cases(args.split_file, "pilot_train")
     val = split_cases(args.split_file, "pilot_val")
     if len(train) != 40 or len(val) != 10 or set(train) & set(val):
