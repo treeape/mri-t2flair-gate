@@ -1,0 +1,66 @@
+{
+  "contract_version": "v1.0",
+  "preprocess_version": "proc_v1",
+  "status": "preliminary_until_G3",
+  "cohort": "val",
+  "case_count": 73,
+  "split_sha256": "ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032",
+  "threshold_percentile": 99,
+  "threshold_n_voxels": 85744554,
+  "t_h": 0.82568359375,
+  "delta": 0.1,
+  "v_min": 10,
+  "val_monitor": [
+    "BRATS_029",
+    "BRATS_429",
+    "BRATS_210",
+    "BRATS_107",
+    "BRATS_414",
+    "BRATS_477",
+    "BRATS_022",
+    "BRATS_219",
+    "BRATS_427",
+    "BRATS_267",
+    "BRATS_348",
+    "BRATS_446",
+    "BRATS_352",
+    "BRATS_040",
+    "BRATS_405",
+    "BRATS_189",
+    "BRATS_014",
+    "BRATS_190",
+    "BRATS_369",
+    "BRATS_382"
+  ],
+  "lesion_volume_terciles_mm3": [
+    78274.0,
+    131589.0
+  ],
+  "sensitivity_settings": [
+    {
+      "id": "baseline",
+      "t_h": 0.82568359375,
+      "delta": 0.1
+    },
+    {
+      "id": "t_h_low",
+      "t_h": 0.6605468750000001,
+      "delta": 0.1
+    },
+    {
+      "id": "t_h_high",
+      "t_h": 0.9908203124999999,
+      "delta": 0.1
+    },
+    {
+      "id": "delta_low",
+      "t_h": 0.82568359375,
+      "delta": 0.08000000000000002
+    },
+    {
+      "id": "delta_high",
+      "t_h": 0.82568359375,
+      "delta": 0.12
+    }
+  ]
+}

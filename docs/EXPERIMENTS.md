@@ -19,3 +19,4 @@
 | 2026-12-03 | P2_pilot_export | P2 | 校验 10 例预测和估算 P3 算力 | 8 个 run，155 层/例，含 C 的 20 次 MC-Dropout 和 4 个 DNI 点 | [A 核验](../results/pilot/p2/verification_A.json)、[给 B 的交接](../handoff/20261203_A_to_B_P2.md) | 下载包逐例复核通过。P2 约 3.48 CU；按实测吞吐推算 P3 约 41.62 CU | 供 G2 |
 | 2026-12-04 | P2_B_eval | P2 / G2 | 复算 C1–C4 并核验 C5 工程条件 | 10 例 pilot_val，分别用 10 例及 73 例的真实图像计算阈值 | [G2 报告](decisions/G2_report.md) · [逐例结果](../results/pilot/p2/b_eval) | C1、C3、C4 通过。b 的 AUROC 为 0.6153，C2 未达 0.70；待双方确认 G2 | 供 G2 |
 | 2026-12-04 | G2 | G2 | 登记 P3 准入决定 | 共同约定 v1.0，双方交付和逐例指标复核 | [G2 决策](decisions/G2.md) | 通过 G2。主门控保留 b，记录 H3 的阴性预期。P3 约 41.62 CU | 阶段记录 |
+| 2026-12-04 | P3_val_preparation | P3 | 复算完整验证集的 P99 阈值及病灶体积三分位 | 固定 73 例 val，proc_v1 | [初始阈值复核](../results/val/threshold_review.md) | P99 为 0.82568359，三分位切点为 78,274 和 131,589 mm³。待正式预测进行目视阈值复核及选参 | 供 G3 |
