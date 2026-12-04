@@ -1,0 +1,24 @@
+{
+  "thresholds": {
+    "pilot_val": 0.8544921875,
+    "val": 0.82568359375
+  },
+  "voxel_counts": {
+    "pilot_val": 11447490,
+    "val": 85744554
+  },
+  "delta": 0.1,
+  "v_min": 10,
+  "cases": [
+    "BRATS_029",
+    "BRATS_429",
+    "BRATS_210",
+    "BRATS_107",
+    "BRATS_414",
+    "BRATS_477",
+    "BRATS_022",
+    "BRATS_219",
+    "BRATS_427",
+    "BRATS_267"
+  ]
+}

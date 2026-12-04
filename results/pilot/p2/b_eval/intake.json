@@ -1,0 +1,15 @@
+{
+  "archive": "20261203_A_to_B_P2_pilot_predictions.zip",
+  "bytes": 232512804,
+  "sha256": "7258039ada395fd9c9a8cdcf2885459e3b0a43e13e4155c31bb42b7a7dbd83d0",
+  "split_sha256": "ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032",
+  "prediction_files_verified": 80,
+  "arrays_verified": 100,
+  "training_epoch_rows": {
+    "C_t2_s42": 15,
+    "L1_t2_s42": 15,
+    "S_t2_w1_s42": 8,
+    "S_t2_w3_s42": 8
+  },
+  "training_git_commit": "3919d9c45ad7094e9f84f4f90af54e696e62900d"
+}
