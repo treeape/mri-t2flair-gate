@@ -1,0 +1,133 @@
+{
+  "archive": "A_to_B_G3_val_SEG_masks.zip",
+  "archive_sha256": "dc79997147bd8973daa26f6dc8c9816d22c1f09d8e162dc86b165d192d51de1f",
+  "archive_bytes": 10839237,
+  "cases": 73,
+  "mask_files": 584,
+  "manifest_sha256": "d0f2a4cffaa0d924cd72902667233e728668f270dc555d2cbe00298865d9862e",
+  "source": {
+    "contract_version": "v1.0",
+    "split": "val",
+    "config_sha256": "1c0384399690d6fa043f4a3fc562389b8d937eae4e60dff4b6fd8a8f8a8c511f",
+    "split_sha256": "ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032",
+    "prediction_manifest_sha256": "4fea6d992fde1074a289f51a3c94067ec73260080ecfb9e3fd57de346295bec8",
+    "seg_ckpt_sha256": "944a86ea4ca43a9b0af847229da9a8f84efed93999629808f357342cf98d2ef2",
+    "seg_device": "cpu",
+    "inference_dtype": "float32",
+    "dni_run_id": "DNI_t2_w1_a0.7364104020",
+    "dni_manifest_sha256": "843580fa9f30f9b4e2a85939b9e31243a43709fe34fbe2798c528a80d650990d"
+  },
+  "a_delivery_summary": {
+    "seg_export_git_commit": "1fa9bbfa98b81f99c4c35d9775d7b68444291b48",
+    "split": "val",
+    "validation_subjects": 73,
+    "masks": 584,
+    "methods": [
+      "S_w3",
+      "S_w0.3",
+      "G-b",
+      "G-mc",
+      "G-dis",
+      "G-rand",
+      "Global",
+      "DNI"
+    ],
+    "mask_manifest_sha256": "d0f2a4cffaa0d924cd72902667233e728668f270dc555d2cbe00298865d9862e",
+    "dni_run_id": "DNI_t2_w1_a0.7364104020",
+    "dni_alpha": 0.7364104020193216,
+    "dni_prediction_git_commit": "83fca198c41dd1174ffd59347e6b9659e5ec7d75",
+    "dni_source_zip": "P3_DNI_matched_val_B.zip",
+    "dni_source_zip_sha256": "49ab27a01e48331d6d12ef10398467a9267962bfb026c198789d3414b95f22ed",
+    "dni_manifest_sha256": "843580fa9f30f9b4e2a85939b9e31243a43709fe34fbe2798c528a80d650990d"
+  },
+  "review_date": "2026-12-06",
+  "mask_source_config": "594df893c0db4882f3f171cedbb6a8046c9cf240:configs/eval_frozen.yaml",
+  "verified_mask_format": {
+    "key": "mask",
+    "dtype": "uint8",
+    "binary": true,
+    "zero_outside_brain": true
+  },
+  "measurement": {
+    "label": "proc_v1 label > 0",
+    "metrics_per_case": "segmentation.csv",
+    "metrics_summary": "segmentation_means.csv",
+    "methods_using_B_cpu_predictions": [
+      "Real",
+      "C",
+      "S_w1"
+    ],
+    "methods_using_A_masks_measured_by_B": [
+      "S_w3",
+      "S_w0.3",
+      "G-b",
+      "G-mc",
+      "G-dis",
+      "G-rand",
+      "Global",
+      "DNI"
+    ],
+    "rows": 803,
+    "real_flair_minimum_mean_dice": 0.8,
+    "real_flair_observed_mean_dice": 0.8755512586447024
+  },
+  "cpu_crosscheck": {
+    "local_metrics_per_case": "seg_methods.csv",
+    "pairs": 511,
+    "dice_exact_matches": 112,
+    "hd95_exact_matches": 460,
+    "max_abs_dice_difference": 0.0001638102132379693,
+    "max_abs_hd95_difference_mm": 0.0796105597246477,
+    "by_method": {
+      "S_w3": {
+        "pairs": 73,
+        "dice_exact_matches": 17,
+        "hd95_exact_matches": 68,
+        "max_abs_dice_difference": 4.623836957912131e-05,
+        "max_abs_hd95_difference_mm": 0.03075629157353532
+      },
+      "S_w0.3": {
+        "pairs": 73,
+        "dice_exact_matches": 17,
+        "hd95_exact_matches": 60,
+        "max_abs_dice_difference": 7.446951654110912e-05,
+        "max_abs_hd95_difference_mm": 0.03855678808954366
+      },
+      "G-b": {
+        "pairs": 73,
+        "dice_exact_matches": 15,
+        "hd95_exact_matches": 68,
+        "max_abs_dice_difference": 8.729287660344531e-05,
+        "max_abs_hd95_difference_mm": 0.04800166349728663
+      },
+      "G-mc": {
+        "pairs": 73,
+        "dice_exact_matches": 13,
+        "hd95_exact_matches": 69,
+        "max_abs_dice_difference": 8.803103315274674e-05,
+        "max_abs_hd95_difference_mm": 0.0628623667627366
+      },
+      "G-dis": {
+        "pairs": 73,
+        "dice_exact_matches": 22,
+        "hd95_exact_matches": 64,
+        "max_abs_dice_difference": 6.064616406231682e-05,
+        "max_abs_hd95_difference_mm": 0.0632695062404629
+      },
+      "G-rand": {
+        "pairs": 73,
+        "dice_exact_matches": 14,
+        "hd95_exact_matches": 65,
+        "max_abs_dice_difference": 0.00010686200186715844,
+        "max_abs_hd95_difference_mm": 0.06941432589876051
+      },
+      "Global": {
+        "pairs": 73,
+        "dice_exact_matches": 14,
+        "hd95_exact_matches": 66,
+        "max_abs_dice_difference": 0.0001638102132379693,
+        "max_abs_hd95_difference_mm": 0.0796105597246477
+      }
+    }
+  }
+}

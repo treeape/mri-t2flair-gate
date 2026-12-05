@@ -1,7 +1,8 @@
 contract_version: v1.0
 preprocess_version: proc_v1
-g3_status: pending_review
+g3_status: ready_for_signoff
 prepared_on: '2026-12-05'
+reviewed_on: '2026-12-06'
 frozen_on: null
 calibration_split: val
 calibration_cases: 73
@@ -43,9 +44,11 @@ fusion:
     source_gate: G-b
     seed: 0
   DNI:
+    run_id: DNI_t2_w1_a0.7364104020
     alpha: 0.7364104020193216
     selection: linear_interpolation_between_exported_grid_points
-    status: pending_matched_validation_export
+    measured_validation_R: 0.6990677234720096
+    status: validated_on_calibration_split
 lesion_volume_terciles_mm3:
 - 78274.0
 - 131589.0
@@ -97,4 +100,5 @@ checkpoint_sha256:
   DNI_t2_w1_a0.4: 985ce3a3c4b68d38baf5c2395213683e55b37955e6cbf9ed2f402d3c3f47a14a
   DNI_t2_w1_a0.6: 56bb9e87e4a30e0c57bd49fbe63028a820e4f4a774b49b492384039d0df28604
   DNI_t2_w1_a0.8: c9b99dc31df687c8e49a316724962e8ff2439026a17eb4209ea457d31a6a34ef
+  DNI_t2_w1_a0.7364104020: 72857941ee188e33ed9e0b500501dc951df7e31e3267170d10fd0b6dd76f84b7
 test_ids_sha256: 1758e5247414d3d8afa27e945e3b225247663a373b968d898e4e4ebacf90b994
