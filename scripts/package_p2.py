@@ -25,6 +25,7 @@ def sha256(path: Path) -> str:
 
 def verify_predictions(
     work_root: Path, proc_root: Path, case_ids: tuple[str, ...], keys_by_run: dict,
+    split: str = "pilot_val",
 ) -> tuple[dict, list[Path]]:
     roots = {run: work_root / "preds" / run for run in keys_by_run}
     expected = {f"{case_id}.npz" for case_id in case_ids}
@@ -35,12 +36,12 @@ def verify_predictions(
         metadata = json.loads(meta.read_text())
         if (
             metadata["run_id"] != run
-            or metadata["splits_exported"] != ["pilot_val"]
+            or metadata["splits_exported"] != [split]
             or metadata["contract_version"] != "v1.0"
             or metadata["seed"] != 42
-            or {path.name for path in (root / "pilot_val").glob("*.npz")} != expected
+            or {path.name for path in (root / split).glob("*.npz")} != expected
         ):
-            raise ValueError(f"{root}: invalid pilot_val inventory or metadata")
+            raise ValueError(f"{root}: invalid {split} inventory or metadata")
         paths.append(meta)
         inventory[run] = {"metadata": metadata, "cases": {}}
     for case_id in case_ids:
@@ -48,7 +49,7 @@ def verify_predictions(
         brain = case["brain"].astype(bool)
         target = case["flair"][brain].astype(np.float32)
         for run, root in roots.items():
-            path = root / "pilot_val" / f"{case_id}.npz"
+            path = root / split / f"{case_id}.npz"
             with np.load(path, allow_pickle=False) as archive:
                 if set(archive.files) != set(keys_by_run[run]):
                     raise ValueError(f"{path}: unexpected array keys")
