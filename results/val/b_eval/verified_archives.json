@@ -1,0 +1,12 @@
+[
+  {
+    "name": "A_to_B_P3_val_predictions.zip",
+    "sha256": "0fb4a8bf0f0f21957fcdb1853d9257576c89428106a5080f80cf8192c98b2892",
+    "bytes": 1763632357
+  },
+  {
+    "name": "P3_SEG_inference_code.zip",
+    "sha256": "dea40f0b480d30052bc9601a48daa996c7174ad356acd322d367e3826393cc57",
+    "bytes": 5375
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "case_count": 73,
+  "C": 0.6858370304107666,
+  "S_w1": 0.8146733045578003,
+  "R_target": 0.7,
+  "points": {
+    "DNI": {
+      "grid_parameter": 0.7364104020193216,
+      "crossings": 1,
+      "R_min": 2.218130677026956e-08,
+      "R_max": 0.9999996450990891
+    },
+    "G-b": {
+      "grid_parameter": 0.4833147557423211,
+      "crossings": 1,
+      "R_min": 2.218130677026956e-08,
+      "R_max": 0.9983304066894465,
+      "parameter": 0.44743082973394194,
+      "measured_R": 0.6999999816212024
+    },
+    "G-dis": {
+      "grid_parameter": 0.5233258584967181,
+      "crossings": 1,
+      "R_min": 9.506274330115526e-09,
+      "R_max": 0.9978581825085796,
+      "parameter": 0.49367546003872426,
+      "measured_R": 0.7000000069712673
+    },
+    "G-mc": {
+      "grid_parameter": 0.10858215338318146,
+      "crossings": 1,
+      "R_min": 2.218130677026956e-08,
+      "R_max": 0.9996135097391968,
+      "parameter": 0.10286982816018497,
+      "measured_R": 0.700000000633751
+    },
+    "Global": {
+      "grid_parameter": 0.7876513606519052,
+      "crossings": 1,
+      "R_min": 2.218130677026956e-08,
+      "R_max": 0.9999996450990891,
+      "parameter": 0.7876839325942122,
+      "measured_R": 0.699999972114928
+    }
+  },
+  "checkpoint_hashes": {
+    "C_t2_s42": "6d073d906f0932fe9d206b4d302b2f06e2ce6cf99659a411ce4119559c0c67fc",
+    "S_t2_w1_s42": "dacb5f25fcc56d778fed47d3ebe649b837de5877d915fc9bbd7a1aa08421fc3a",
+    "S_t2_w3_s42": "4c43827886ef84c839861a5b48b99b087699687ec4460f78f5d25bf1de2d14d9",
+    "S_t2_w0.3_s42": "e15a7b3aa17611dd56ffd14e590917d078a37af066f33b3feb73d4eab4808ca3",
+    "DNI_t2_w1_a0.2": "c1e7d34e1fc3250f6e603432f1fd5ff5321aae0e78c06082ea194cc64bd02f0d",
+    "DNI_t2_w1_a0.4": "985ce3a3c4b68d38baf5c2395213683e55b37955e6cbf9ed2f402d3c3f47a14a",
+    "DNI_t2_w1_a0.6": "56bb9e87e4a30e0c57bd49fbe63028a820e4f4a774b49b492384039d0df28604",
+    "DNI_t2_w1_a0.8": "c9b99dc31df687c8e49a316724962e8ff2439026a17eb4209ea457d31a6a34ef"
+  },
+  "seg_ckpt_sha256": "944a86ea4ca43a9b0af847229da9a8f84efed93999629808f357342cf98d2ef2",
+  "A_reported_real_Dice": 0.8755466177547162,
+  "prediction_files": 584,
+  "arrays": 730,
+  "epochs": {
+    "C_t2_s42": 15,
+    "S_t2_w1_s42": 8,
+    "S_t2_w3_s42": 8,
+    "S_t2_w0.3_s42": 8,
+    "SEG_flair_s42": 20
+  }
+}

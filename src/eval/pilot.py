@@ -37,13 +37,17 @@ def digest(path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-def load_case(proc, pred, case, manifest=None):
+def load_case(proc, pred, case, manifest=None, *, runs=None, split="pilot_val"):
+    if split not in {"pilot_val", "val"}:
+        raise ValueError("This loader is limited to validation predictions")
+    if runs is None:
+        runs = RUNS
     data = read_case(proc, case, ("flair", "brain", "label", "t2"))
     brain = data["brain"] > 0
     box = crop(brain | (data["label"] > 0))
     volumes = {}
-    for method, run in RUNS.items():
-        path = pred / run / "pilot_val" / f"{case}.npz"
+    for method, run in runs.items():
+        path = pred / run / split / f"{case}.npz"
         if manifest is not None:
             record = manifest["runs"][run]["cases"][case]
             if (

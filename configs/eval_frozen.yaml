@@ -1,0 +1,100 @@
+contract_version: v1.0
+preprocess_version: proc_v1
+g3_status: pending_review
+prepared_on: '2026-12-05'
+frozen_on: null
+calibration_split: val
+calibration_cases: 73
+split_sha256: ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032
+t_h: 0.82568359375
+delta: 0.1
+v_min: 10
+threshold_percentile: 99
+threshold_n_voxels: 85744554
+voxel_size_mm:
+- 1
+- 1
+- 1
+brain_erosion_mm: 2
+lesion_exclusion_mm: 3
+lesion_edge_band_mm: 2
+brain_rim_mm: 2
+connectivity: 26
+LCM_min_component_voxels: 10
+LCM_min_detected_fraction: 0.5
+R_target: 0.7
+reference_runs:
+  C: C_t2_s42
+  S: S_t2_w1_s42
+fusion:
+  G-b:
+    tau: 0.44743082973394194
+    signal: b
+  G-mc:
+    tau: 0.10286982816018497
+    signal: sqrt(mc_var)
+  G-dis:
+    tau: 0.49367546003872426
+    signal: abs(x_S - mu)
+  Global:
+    alpha: 0.7876839325942122
+  G-rand:
+    tau: 0.44743082973394194
+    source_gate: G-b
+    seed: 0
+  DNI:
+    alpha: 0.7364104020193216
+    selection: linear_interpolation_between_exported_grid_points
+    status: pending_matched_validation_export
+lesion_volume_terciles_mm3:
+- 78274.0
+- 131589.0
+primary_endpoints:
+  H1:
+    metric: FH_vol
+    contrast: S_w1 - C
+    wilcoxon_alternative: greater
+    requires_S_w1_Sh_edge_closer_to_1: true
+  H2:
+    metric: FH_vol
+    contrast: G-b - Global
+    wilcoxon_alternative: less
+    minimum_relative_FH_reduction_vs_S_w1: 0.3
+  H3:
+    metric: subject_AUROC
+    uncertainty_signal: b
+    error_target: abs(x_S - x) > 0.10
+    mean_AUROC_min: 0.8
+    AUROC_CI_lower_strictly_above: 0.7
+    baseline_signal: abs(gradient(mu))
+    contrast: AUROC(b) - AUROC(abs(gradient(mu)))
+    wilcoxon_alternative: greater
+statistics:
+  unit: subject
+  comparison: paired_Wilcoxon_signed_rank
+  sidedness: one-sided
+  correction: Holm
+  holm_family:
+  - H1
+  - H2
+  - H3
+  alpha: 0.05
+  bootstrap_unit: subject
+  bootstrap_reps: 10000
+  bootstrap_seed: 0
+  confidence_level: 0.95
+segmentation:
+  run_id: SEG_flair_s42
+  checkpoint_sha256: 944a86ea4ca43a9b0af847229da9a8f84efed93999629808f357342cf98d2ef2
+  minimum_real_val_Dice: 0.8
+  HD95: max_directional_surface_p95_mm
+checkpoint_sha256:
+  C_t2_s42: 6d073d906f0932fe9d206b4d302b2f06e2ce6cf99659a411ce4119559c0c67fc
+  S_t2_w1_s42: dacb5f25fcc56d778fed47d3ebe649b837de5877d915fc9bbd7a1aa08421fc3a
+  S_t2_w3_s42: 4c43827886ef84c839861a5b48b99b087699687ec4460f78f5d25bf1de2d14d9
+  S_t2_w0.3_s42: e15a7b3aa17611dd56ffd14e590917d078a37af066f33b3feb73d4eab4808ca3
+  DNI_t2_w1_a0.2: c1e7d34e1fc3250f6e603432f1fd5ff5321aae0e78c06082ea194cc64bd02f0d
+  DNI_t2_w1_a0.4: 985ce3a3c4b68d38baf5c2395213683e55b37955e6cbf9ed2f402d3c3f47a14a
+  DNI_t2_w1_a0.6: 56bb9e87e4a30e0c57bd49fbe63028a820e4f4a774b49b492384039d0df28604
+  DNI_t2_w1_a0.8: c9b99dc31df687c8e49a316724962e8ff2439026a17eb4209ea457d31a6a34ef
+test_ids_sha256: 1758e5247414d3d8afa27e945e3b225247663a373b968d898e4e4ebacf90b994
