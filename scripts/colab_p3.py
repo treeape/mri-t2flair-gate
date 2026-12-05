@@ -62,7 +62,7 @@ def stream_training(command: list[str], repo: Path, logfile: Path, timeout: floa
         finally:
             timer.cancel()
         if returncode != 0:
-            raise RuntimeError(f"Training step stopped with exit code {returncode}. See {logfile.name}.")
+            raise RuntimeError(f"P3 step stopped with exit code {returncode}. See {logfile.name}.")
 
 
 def launch(
