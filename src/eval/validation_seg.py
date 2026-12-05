@@ -46,30 +46,36 @@ def load_prediction(pred, run, case, key):
         return archive[key]
 
 
-def images_for_case(data, pred, case, methods, parameters):
-    brain = data["brain"]
+def images_for_case(data, pred, case, methods, parameters, extent):
+    brain = data["brain"][extent] > 0
     for method in methods:
         if method == "Real":
-            image = data["flair"]
+            image = data["flair"][extent]
         elif method in DIRECT:
             run, key = DIRECT[method]
-            image = load_prediction(pred, run, case, key)
+            image = load_prediction(pred, run, case, key)[extent]
         elif method == "DNI":
-            image = load_prediction(pred, parameters["DNI"]["run_id"], case, "x")
+            image = load_prediction(pred, parameters["DNI"]["run_id"], case, "x")[
+                extent
+            ]
         else:
             c_dir = pred / DIRECT["C"][0] / "val"
             with np.load(c_dir / f"{case}.npz", allow_pickle=False) as c:
-                sharp = load_prediction(pred, DIRECT["S_w1"][0], case, "x")
+                mu = c["mu"][extent][brain]
+                sharp = load_prediction(pred, DIRECT["S_w1"][0], case, "x")[extent][
+                    brain
+                ]
                 p = parameters[method]
-                image = fuse(
+                image = np.zeros(brain.shape, dtype=np.float32)
+                image[brain] = fuse(
                     method,
-                    c["mu"],
+                    mu,
                     sharp,
-                    brain,
+                    np.ones(mu.shape, dtype=bool),
                     tau=p.get("tau"),
                     alpha=p.get("alpha"),
-                    b=c["b"],
-                    mc_var=c["mc_var"],
+                    b=c["b"][extent][brain] if method in {"G-b", "G-rand"} else None,
+                    mc_var=c["mc_var"][extent][brain] if method == "G-mc" else None,
                     seed=p.get("seed", 0),
                 )
         yield method, image
@@ -139,11 +145,11 @@ def main():
             first, last = np.flatnonzero(brain.any(axis=(1, 2)))[[0, -1]]
             extent = slice(max(first - 1, 0), min(last + 2, len(brain)))
             for method, image in images_for_case(
-                data, args.delivery / "preds", case, pending, parameters
+                data, args.delivery / "preds", case, pending, parameters, extent
             ):
                 mask = np.zeros_like(brain)
                 mask[extent] = predict_mask(
-                    model, image[extent], brain[extent], device, args.batch_size
+                    model, image, brain[extent], device, args.batch_size
                 )
                 writer.writerow((case, method, *segmentation_metrics(mask, truth)))
                 stream.flush()

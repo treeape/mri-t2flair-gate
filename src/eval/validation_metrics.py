@@ -226,14 +226,24 @@ def validate_dni(pred, config, cases):
         raise ValueError("DNI run ID must name one directory")
     directory = pred / run
     meta = json.loads((directory / "run_meta.json").read_bytes())
+    hashes = config["checkpoint_sha256"]
     if (
         meta["run_id"] != run
         or meta["contract_version"] != config["contract_version"]
         or meta["splits_exported"] != ["val"]
         or not np.isclose(meta["alpha"], point["alpha"], rtol=0, atol=1e-9)
+        or meta["endpoints"]
+        != {"c_sha256": hashes["C_t2_s42"], "s_w1_sha256": hashes["S_t2_w1_s42"]}
         or {path.stem for path in (directory / "val").glob("*.npz")} != set(cases)
     ):
         raise ValueError("DNI export does not match the selected weight interpolation")
+    verify = json.loads((directory / "verification.json").read_bytes())
+    if set(verify) != set(cases):
+        raise ValueError("DNI's SHA-256 manifest must cover all validation cases")
+    for case, record in verify.items():
+        path = directory / "val" / f"{case}.npz"
+        if path.stat().st_size != record["bytes"] or digest(path) != record["sha256"]:
+            raise ValueError(f"DNI file checksum differs: {case}")
     return run
 
 
