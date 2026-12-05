@@ -95,7 +95,7 @@ def repack(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--data-sha256", required=True)
+    parser.add_argument("--data-sha256", dest="data_hash", required=True)
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--training-commit", required=True)

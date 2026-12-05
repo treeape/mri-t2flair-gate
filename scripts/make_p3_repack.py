@@ -151,7 +151,7 @@ def make_notebook(data: Path, training_ref: str, export_ref: str) -> Path:
         "nbformat": 4,
         "nbformat_minor": 0,
     }
-    output = data.with_name("20261205_P3_CPU_repack.ipynb")
+    output = data.with_name("20261205_P3_CPU_repack_fix.ipynb")
     output.write_text(json.dumps(notebook, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return output
 
