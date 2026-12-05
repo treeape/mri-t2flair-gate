@@ -2,6 +2,7 @@
 
 import math
 from pathlib import Path
+from pickle import UnpicklingError
 from statistics import mean
 from time import perf_counter
 
@@ -14,6 +15,21 @@ from src.data.dataset import SliceDataset
 from src.infer.seg_infer import predict_mask
 from src.models.unet import UNet
 from src.train.p2_pilot import batch_inputs, recover_selection, save_checkpoint, write_history
+
+
+def load_seg_checkpoint(path: Path) -> dict:
+    """Read SEG state, including Dice scalars recorded by earlier NumPy versions."""
+    scalar_paths = ("numpy._core.multiarray.scalar", "numpy.core.multiarray.scalar")
+    try:
+        return torch.load(path, map_location="cpu", weights_only=True)
+    except UnpicklingError as error:
+        if not any(f"GLOBAL {name} " in str(error) for name in scalar_paths):
+            raise
+    # NumPy 1.x and 2.x pickle the same scalar constructor under different paths.
+    scalar_constructor = np.float64(0).__reduce__()[0]
+    allowlist = [(scalar_constructor, name) for name in scalar_paths]
+    with torch.serialization.safe_globals([*allowlist, np.dtype, type(np.dtype(np.float64))]):
+        return torch.load(path, map_location="cpu", weights_only=True)
 
 
 def segmentation_loss(logits: torch.Tensor, target: torch.Tensor, brain: torch.Tensor) -> torch.Tensor:
@@ -32,8 +48,8 @@ def case_dice(
     brain = case["brain"].astype(bool)
     pred = predict_mask(model, case["flair"], brain, device, batch_size, amp_dtype).astype(bool)
     truth = case["label"] > 0
-    size = np.count_nonzero(pred) + np.count_nonzero(truth)
-    return 2 * np.count_nonzero(pred & truth) / size if size else 1.0
+    size = int(np.count_nonzero(pred)) + int(np.count_nonzero(truth))
+    return 2 * int(np.count_nonzero(pred & truth)) / size if size else 1.0
 
 
 def fit_seg(
@@ -49,7 +65,7 @@ def fit_seg(
 ) -> tuple[Path, list[dict]]:
     directory.mkdir(parents=True, exist_ok=True)
     latest, best, pending = (directory / name for name in ("latest.pt", "best.pt", "best.pending.pt"))
-    previous = torch.load(latest, map_location="cpu", weights_only=True) if latest.exists() else {}
+    previous = load_seg_checkpoint(latest) if latest.exists() else {}
     if previous and previous["signature"] != signature:
         raise ValueError(f"{latest}: configuration, code or input data changed")
     history = previous.get("history", [])

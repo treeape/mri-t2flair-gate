@@ -66,6 +66,8 @@ python -m scripts.make_p3_colab --data data/raw/p3_production/20261204_P3_train_
 
 把生成的病例和源码 TAR 上传到 A 的 `MRI_T2FLAIR_shared` 文件夹，用 Colab 打开生成的 `20261204_P3_formal.ipynb`。默认采用 T4，按 `C`、`S_w1`、`SEG`、`S_w3`、可选的 `S_w0.3`、`export` 顺序，每次运行一个步骤。中断后重跑同一步骤，权重和逐轮日志从 Drive 恢复。若跳过可选消融，导出时设置 `EXPORT_W03 = False`。会话日志、验证集预测包和 SHA-256 输出到 `A_p3_production_20261204`。
 
+恢复原训练提交 `043c3da` 的导出时，在上面的笔记本生成命令末尾加 `--training-commit 043c3da`。生成的笔记本内置修正代码，按原提交核对已完成的 checkpoint，并记录实际执行导出的提交。
+
 ## 成员间文件交接
 
 A 和 B 通过夸克网盘交接数据归档、预测包等大文件。交接文档、SHA-256 校验文件和小型日志直接通过微信发送。收到归档后，先按随附的 SHA-256 核对，再解压使用。

@@ -81,6 +81,7 @@ def launch(
     with_w03: bool,
     started: float,
     disconnect,
+    training_commit: str | None = None,
 ) -> None:
     if gpu not in {"Tesla T4", "NVIDIA T4", "NVIDIA L4"}:
         raise ValueError("Select a T4 or L4 runtime before starting P3")
@@ -108,6 +109,8 @@ def launch(
         "cu_per_hour_upper_bound": safety_rate, "p3_cap": cap,
         "cu_bound": guarded_seconds * safety_rate / 3600,
     }
+    if training_commit is not None:
+        record["training_git_commit"] = training_commit
     write_record(record_path, record)
     watchdog = Timer(available, disconnect)
     watchdog.daemon = True
@@ -125,6 +128,8 @@ def launch(
         ]
         if step == "export" and with_w03:
             command.append("--with_w03")
+        if training_commit is not None:
+            command.extend(("--training_commit", training_commit))
         timeout = guarded_seconds - (monotonic() - started) - 120
         if timeout < 60:
             raise RuntimeError("The session guard expired while verifying the P3 archive")

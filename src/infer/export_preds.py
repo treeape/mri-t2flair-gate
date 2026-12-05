@@ -92,6 +92,7 @@ def export_predictions(
     mc_passes: int = 0,
     amp_dtype: torch.dtype | None = None,
     source_commit: str | None = None,
+    training_commit: str | None = None,
     training_hours: float = 0.0,
     cu_per_hour: float = 0.0,
 ) -> Path:
@@ -155,6 +156,8 @@ def export_predictions(
     }
     if mc_passes:
         model_metadata["mc_passes"] = mc_passes
+    if training_commit is not None:
+        model_metadata["training_git_commit"] = training_commit
     with _lock_run(run_root / ".export.lock"):
         previous = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         mismatched = [key for key, value in model_metadata.items() if previous.get(key) != value]

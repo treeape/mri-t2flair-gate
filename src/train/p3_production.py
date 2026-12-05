@@ -20,7 +20,7 @@ from src.infer.dni import interpolate
 from src.infer.export_preds import _git_commit, _lock_run, export_predictions
 from src.infer.seg_infer import load_weights, predict_mask
 from src.train.p2_pilot import configure_device, fit, recover_selection, save_checkpoint
-from src.train.segmentation import case_dice, fit_seg
+from src.train.segmentation import case_dice, fit_seg, load_seg_checkpoint
 
 
 CONFIG = Path("configs/p3_production.json")
@@ -50,7 +50,10 @@ def completed_weights(
     latest = directory / "latest.pt"
     if not latest.is_file():
         raise ValueError(f"{directory.name} must finish training first")
-    checkpoint = torch.load(latest, map_location="cpu", weights_only=True)
+    if signature["run_id"] == SEG:
+        checkpoint = load_seg_checkpoint(latest)
+    else:
+        checkpoint = torch.load(latest, map_location="cpu", weights_only=True)
     if checkpoint["signature"] != signature:
         raise ValueError(f"{directory.name}: training provenance differs")
     history = checkpoint["history"]
@@ -75,6 +78,7 @@ def assess_segmenter(
     directory: Path,
     signature: dict,
     cu_per_hour: float,
+    assessment_commit: str,
 ) -> dict:
     digest = file_hash(checkpoint)
     report_path = directory / "val_dice.json"
@@ -108,6 +112,7 @@ def assess_segmenter(
     hours = (sum(row["epoch_seconds"] for row in history) + perf_counter() - start) / 3600
     meta = {
         "run_id": SEG, "contract_version": "v1.0", "git_commit": signature["git_commit"],
+        "assessment_git_commit": assessment_commit,
         "config": CONFIG.as_posix(), "ckpt_path": str(checkpoint), "ckpt_sha256": digest,
         "epoch": max(history, key=lambda row: row["val_monitor_dice"])["epoch"], "seed": config["seed"],
         "gpu": history[-1]["device"], "wall_time_h": hours,
@@ -123,6 +128,7 @@ def assess_segmenter(
 def package_validation(
     work: Path, proc: Path, val: tuple[str, ...], keys: dict, seg_dir: Path,
     ckpt_paths: dict[str, Path], split_sha256: str,
+    training_commit: str, export_commit: str,
 ) -> Path:
     inventory, paths = verify_predictions(work, proc, val, keys, split="val")
     for run, data in inventory.items():
@@ -133,6 +139,8 @@ def package_validation(
     write_json(report_path, {
         "case_ids": list(val),
         "split_sha256": split_sha256,
+        "training_git_commit": training_commit,
+        "export_git_commit": export_commit,
         "prediction_count": len(val) * len(keys),
         "segmentation": seg_report,
         "runs": inventory,
@@ -159,6 +167,7 @@ def package_validation(
 def run(args: argparse.Namespace) -> None:
     config = json.loads(CONFIG.read_text())
     source_commit = args.source_commit or _git_commit()
+    training_commit = args.training_commit or source_commit
     split_hash = file_hash(args.split_file)
     train, monitor, val = p3_cohorts(args.split_file)
     inputs = json.loads(args.input_manifest.read_text())
@@ -172,7 +181,7 @@ def run(args: argparse.Namespace) -> None:
     ckpt = args.work_root / "ckpt"
     pred = args.work_root / "preds"
     provenance = {
-        "git_commit": source_commit, "split_sha256": split_hash, "config": config,
+        "git_commit": training_commit, "split_sha256": split_hash, "config": config,
         "input_sha256": args.input_sha256, "validation_split": "val_monitor",
     }
 
@@ -195,7 +204,7 @@ def run(args: argparse.Namespace) -> None:
         seg, seg_history = selected(SEG)
         report = assess_segmenter(
             seg, seg_history, args.proc_root, val, config, device, amp_dtype,
-            ckpt / SEG, provenance, args.cu_per_hour,
+            ckpt / SEG, provenance, args.cu_per_hour, source_commit,
         )
         print(f"SEG val Dice {report['mean_dice']:.5f}; G3 target met={report['meets_target']}", flush=True)
         runs = {
@@ -241,6 +250,7 @@ def run(args: argparse.Namespace) -> None:
                 split_file=args.split_file, ckpt=checkpoint, config=CONFIG, device_name=args.device,
                 batch_size=config["batch_size"], mc_passes=config["mc_passes"] if "mc_var" in keys else 0,
                 amp_dtype=amp_dtype, source_commit=source_commit,
+                training_commit=training_commit,
                 training_hours=sum(row["epoch_seconds"] for row in history) / 3600,
                 cu_used=sum(row["cu_estimate"] for row in history), cu_per_hour=args.cu_per_hour,
             )
@@ -248,6 +258,7 @@ def run(args: argparse.Namespace) -> None:
         package_validation(
             args.work_root, args.proc_root, val, {run: result[2] for run, result in runs.items()},
             ckpt / SEG, {run: result[0] for run, result in runs.items()}, split_hash,
+            training_commit, source_commit,
         )
         return
 
@@ -292,10 +303,15 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--cu_per_hour", type=float, default=0.0)
     parser.add_argument("--source_commit")
+    parser.add_argument("--training_commit", help="Original training commit for a recovery export")
     parser.add_argument("--with_w03", action="store_true")
     args = parser.parse_args()
     if not re.fullmatch(r"[0-9a-f]{64}", args.input_sha256):
         parser.error("input_sha256 must be the verified P3 archive SHA-256")
+    if args.training_commit and (
+        args.step != "export" or not re.fullmatch(r"[0-9a-f]{40}", args.training_commit)
+    ):
+        parser.error("training_commit must be a full Git SHA and is available for export only")
     if args.workers < 0 or not math.isfinite(args.cu_per_hour) or args.cu_per_hour < 0:
         parser.error("workers and cu_per_hour must be nonnegative")
     args.work_root.mkdir(parents=True, exist_ok=True)
