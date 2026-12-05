@@ -129,14 +129,17 @@ def package_validation(
     work: Path, proc: Path, val: tuple[str, ...], keys: dict, seg_dir: Path,
     ckpt_paths: dict[str, Path], split_sha256: str,
     training_commit: str, export_commit: str,
+    *, output_dir: Path | None = None, packaging_commit: str | None = None,
 ) -> Path:
     inventory, paths = verify_predictions(work, proc, val, keys, split="val")
     for run, data in inventory.items():
         if data["metadata"]["ckpt_sha256"] != file_hash(ckpt_paths[run]):
             raise ValueError(f"{run}: prediction export and checkpoint differ")
-    report_path = work / "verification.json"
+    output = work if output_dir is None else output_dir
+    output.mkdir(parents=True, exist_ok=True)
+    report_path = output / "verification.json"
     seg_report = json.loads((seg_dir / "val_dice.json").read_text())
-    write_json(report_path, {
+    report = {
         "case_ids": list(val),
         "split_sha256": split_sha256,
         "training_git_commit": training_commit,
@@ -144,17 +147,21 @@ def package_validation(
         "prediction_count": len(val) * len(keys),
         "segmentation": seg_report,
         "runs": inventory,
-    })
-    paths.extend((report_path, seg_dir / "run_meta.json", seg_dir / "best.pt", seg_dir / "val_dice.json"))
+    }
+    if packaging_commit is not None:
+        report["packaging_git_commit"] = packaging_commit
+    write_json(report_path, report)
+    paths.extend((seg_dir / "run_meta.json", seg_dir / "best.pt", seg_dir / "val_dice.json"))
     for run in (*keys, SEG):
         logs = work / "ckpt" / run / "epochs.csv"
         if logs.is_file():
             paths.append(logs)
     paths.extend(path for path in sorted((work / "sessions").glob("*.json"))
                  if json.loads(path.read_text())["status"] != "running")
-    bundle = work / "A_to_B_P3_val_predictions.zip"
+    bundle = output / "A_to_B_P3_val_predictions.zip"
     staged = bundle.with_suffix(".zip.part")
     with ZipFile(staged, "w", compression=ZIP_STORED) as archive:
+        archive.write(report_path, "verification.json")
         for path in paths:
             archive.write(path, path.relative_to(work).as_posix())
     staged.replace(bundle)
