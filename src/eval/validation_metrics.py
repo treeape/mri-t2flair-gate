@@ -247,6 +247,61 @@ def validate_dni(pred, config, cases):
     return run
 
 
+def evaluate_dni_point(args, cfg, cases):
+    cfg["fusion"]["DNI"]["run_id"] = args.dni_run
+    pred = args.delivery / "preds"
+    run = validate_dni(pred, cfg, cases)
+    run_directory = pred / run
+    manifest = {
+        "runs": {
+            run: {
+                "cases": json.loads((run_directory / "verification.json").read_bytes())
+            }
+        }
+    }
+    rows = []
+    for case in cases:
+        data, volumes, _ = load_case(
+            args.proc, pred, case, manifest, runs={"DNI": run}, split="val"
+        )
+        metrics, _ = evaluate(
+            data["flair"],
+            volumes["DNI"],
+            data["brain"],
+            data["label"],
+            threshold=cfg["t_h"],
+            delta=cfg["delta"],
+            v_min=cfg["v_min"],
+        )
+        rows.append({"case_id": case, "method": "DNI", **metrics})
+    table = pd.DataFrame(rows)
+    reference = json.loads((args.out / "selection.json").read_bytes())
+    means = table.mean(numeric_only=True).to_dict()
+    actual_r = (means["Sh_edge"] - reference["C"]) / (
+        reference["S_w1"] - reference["C"]
+    )
+    run_meta = json.loads((run_directory / "run_meta.json").read_bytes())
+    report = {
+        "case_count": len(cases),
+        "run_id": run,
+        "alpha": run_meta["alpha"],
+        "device": run_meta["gpu"],
+        "checkpoint_sha256": run_meta["ckpt_sha256"],
+        "endpoint_sha256": run_meta["endpoints"],
+        "target_R": cfg["R_target"],
+        "measured_R": actual_r,
+        "metric_means": means,
+    }
+    table.to_csv(args.out / "dni_metrics_per_case.csv", index=False)
+    (args.out / "dni_working_point.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        f"{len(cases)} DNI cases | alpha={run_meta['alpha']:.10f} | measured R={actual_r:.6f}",
+        flush=True,
+    )
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--delivery", type=Path, required=True)
@@ -258,6 +313,9 @@ def main():
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--cache", type=Path, default=Path("tmp/p3_metric_cache"))
     p.add_argument(
+        "--dni-run", help="Evaluate only this verified DNI working-point export"
+    )
+    p.add_argument(
         "--core-only",
         action="store_true",
         help="Compute matching and FH checks before additional metrics",
@@ -268,6 +326,13 @@ def main():
     cases = split_cases(args.split, "val")
     if len(cases) != 73 or tuple(prep["val_monitor"]) != cases[:20]:
         raise ValueError("Must run on the fixed validation cohort")
+    if args.dni_run:
+        if digest(args.split) != cfg["split_sha256"]:
+            raise ValueError(
+                "Validation cohort checksum differs from the review configuration"
+            )
+        evaluate_dni_point(args, cfg, cases)
+        return
     output = args.out / "threshold_review"
     output.mkdir(parents=True, exist_ok=True)
     exact_dni = validate_dni(args.delivery / "preds", cfg, cases)
