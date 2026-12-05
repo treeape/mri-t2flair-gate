@@ -19,3 +19,6 @@
 | 2026-12-03 | P2_pilot_export | P2 | 校验 10 例预测和估算 P3 算力 | 8 个 run，155 层/例，含 C 的 20 次 MC-Dropout 和 4 个 DNI 点 | [A 核验](../results/pilot/p2/verification_A.json)、[给 B 的交接](../handoff/20261203_A_to_B_P2.md) | 下载包逐例复核通过。P2 约 3.48 CU；按实测吞吐推算 P3 约 41.62 CU | 供 G2 |
 | 2026-12-04 | P2_B_eval | P2 / G2 | 复算 C1–C4 并核验 C5 工程条件 | 10 例 pilot_val，分别用 10 例及 73 例的真实图像计算阈值 | [G2 报告](decisions/G2_report.md) · [逐例结果](../results/pilot/p2/b_eval) | C1、C3、C4 通过。b 的 AUROC 为 0.6153，C2 未达 0.70；待双方确认 G2 | 供 G2 |
 | 2026-12-04 | G2 | G2 | 登记 P3 准入决定 | 共同约定 v1.0，双方交付和逐例指标复核 | [G2 决策](decisions/G2.md) | 通过 G2。主门控保留 b，记录 H3 的阴性预期。P3 约 41.62 CU | 阶段记录 |
+| 2026-12-05 | C_t2_s42、S_t2_w1_s42、S_t2_w3_s42、S_t2_w0.3_s42 | P3 | 正式训练 T2w 合成模型 | Tesla T4，338 例训练、20 例监控，C 训练 15 轮，三套 S 各 8 轮 | [A 核验](../results/val/a_delivery/verification_A.json) | C 选第 15 轮，S 取第 8 轮。五项训练合计 59 轮，含 SEG | 方法与实现 |
+| 2026-12-05 | SEG_flair_s42 | P3 | 在 73 例真实 FLAIR 上评价分割器 | 真实 FLAIR 2.5D 输入，20 轮，按监控集选第 7 轮 | [Dice 与权重校验](../results/val/a_delivery/verification_A.json) | 验证集平均 Dice 0.87555，达到 0.80。CPU 推理入口两例通过 | 供 G3 |
+| 2026-12-05 | P3_val_export | P3 | 核验正式验证预测与同步恢复 | 8 套预测，73 例，20 次 MC-Dropout 与 4 个 DNI 权重点 | [交接](../handoff/20261205_A_to_B_P3.md) · [算力明细](../results/val/a_delivery/compute_sessions.json) | 整包 SHA-256、584 份 NPZ 及 730 个数组通过核验。9 条会话记录估算 28.15 CU，12 条预算上限合计 64.32 CU | 供 G3 |
