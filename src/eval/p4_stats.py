@@ -152,6 +152,12 @@ def write_primary(out, cfg, cases, metrics, uncertainty):
             f"| {row.p_holm:.5g} | **{row.decision}** |"
         )
     fh_mean = fh.mean()
+    h2_diff = pairs["H2"]
+    h2_ci_note = (
+        "配对 Wilcoxon 检验基于差值的秩。均值差的 95% CI 跨 0，平均收益的估计仍有不确定性。"
+        if checks["H2"][0] and results.at["H2", "ci_low"] <= 0 <= results.at["H2", "ci_high"]
+        else ""
+    )
     lines += [
         "",
         f"- **H1** 的平均 FH 为 S_w1 {fh_mean['S_w1']:,.2f} mm³、C {fh_mean['C']:,.2f} mm³。"
@@ -159,7 +165,8 @@ def write_primary(out, cfg, cases, metrics, uncertainty):
         f"{abs(means['S_w1'] - 1):.5f} 和 {abs(means['C'] - 1):.5f}。",
         f"- **H2** 在验证集冻结参数上比较。测试集 G-b 和 Global 的平均 FH 分别为 {fh_mean['G-b']:,.2f} "
         f"和 {fh_mean['Global']:,.2f} mm³。G-b 相对 S_w1 的平均 FH 降幅为 {relative_reduction:.2%}，"
-        "以病例等权均值计算，预定门槛为 30%。",
+        f"以病例等权均值计算，预定门槛为 30%。G-b 的 FH 在 {(h2_diff < 0).sum()} 例较低、"
+        f"{(h2_diff == 0).sum()} 例相同、{(h2_diff > 0).sum()} 例较高。{h2_ci_note}",
         f"- **H3** 的 b 平均 AUROC 为 {auc_mean['b']:.5f}，95% CI [{auc_lo:.5f}, {auc_hi:.5f}]。"
         f"|∇μ| 平均 AUROC 为 {auc_mean['|grad mu|']:.5f}。b 的平均 AUROC 门槛为 0.80，CI 下限须严格大于 0.70。",
         "",

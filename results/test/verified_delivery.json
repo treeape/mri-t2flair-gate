@@ -1,0 +1,110 @@
+{
+  "g3_freeze_commit": "769fb5a2cfa98ee2fe06ec1159acf4ed9e0a0f6d",
+  "g3_freeze_tag_sha": "7eb1d03402e979616b9d6294c5430c7fe8687448",
+  "g3_freeze_time": "2026-12-06T04:10:03+00:00",
+  "eval_config_sha256": "9b20276ce76d308ea4052a62437c425de75f90f7b5126e4544bef3baeac318b7",
+  "test_ids_sha256": "1758e5247414d3d8afa27e945e3b225247663a373b968d898e4e4ebacf90b994",
+  "split_sha256": "ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032",
+  "split": "test",
+  "prediction_count": 657,
+  "proc_v1_tar_sha256": "f61a85d528ba7ba26dba9fc6f8590ed3d359b184bd3aeaf9d719e675da91b9c6",
+  "array_count": 803,
+  "source_archives": {
+    "gpu": {
+      "sha256": "c9081d84c1b0f31cb705def489ea831145e053693f6439a9b89062572d0818be",
+      "bytes": 1703837609
+    },
+    "dni": {
+      "sha256": "3d608784535341ead62b97163b8d4f8e99d8fe8cdd2344790063222edeb1629f",
+      "bytes": 170302568
+    }
+  },
+  "cases_verified_against_proc_v1": 73,
+  "archive": "A_to_B_P4_test_predictions.zip",
+  "archive_bytes": 1874138490,
+  "archive_sha256": "c684f08b6a384079cece352be2278e3843519f679d33093a858343ed43b2771d",
+  "manifest_sha256": "8bfe7f09b9eb155cadbfabb58f9d8a218d99ad10416704fa449ddbc26af6ed20",
+  "exports": {
+    "C_t2_s42": {
+      "ckpt_sha256": "6d073d906f0932fe9d206b4d302b2f06e2ce6cf99659a411ce4119559c0c67fc",
+      "created_at": "2026-12-06T05:12:07.911201+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 15,
+      "cu_used": 1.0459519643722222
+    },
+    "S_t2_w1_s42": {
+      "ckpt_sha256": "dacb5f25fcc56d778fed47d3ebe649b837de5877d915fc9bbd7a1aa08421fc3a",
+      "created_at": "2026-12-06T05:14:12.813960+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.06913475408277767
+    },
+    "S_t2_w3_s42": {
+      "ckpt_sha256": "4c43827886ef84c839861a5b48b99b087699687ec4460f78f5d25bf1de2d14d9",
+      "created_at": "2026-12-06T05:16:17.107117+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.06890745953333358
+    },
+    "S_t2_w0.3_s42": {
+      "ckpt_sha256": "e15a7b3aa17611dd56ffd14e590917d078a37af066f33b3feb73d4eab4808ca3",
+      "created_at": "2026-12-06T05:18:21.984276+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.06913409499833328
+    },
+    "DNI_t2_w1_a0.2": {
+      "ckpt_sha256": "c1e7d34e1fc3250f6e603432f1fd5ff5321aae0e78c06082ea194cc64bd02f0d",
+      "created_at": "2026-12-06T05:20:26.886753+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.06923084895555526
+    },
+    "DNI_t2_w1_a0.4": {
+      "ckpt_sha256": "985ce3a3c4b68d38baf5c2395213683e55b37955e6cbf9ed2f402d3c3f47a14a",
+      "created_at": "2026-12-06T05:22:31.362820+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.06899812751833351
+    },
+    "DNI_t2_w1_a0.6": {
+      "ckpt_sha256": "56bb9e87e4a30e0c57bd49fbe63028a820e4f4a774b49b492384039d0df28604",
+      "created_at": "2026-12-06T05:24:36.055811+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.0691269479722223
+    },
+    "DNI_t2_w1_a0.8": {
+      "ckpt_sha256": "c9b99dc31df687c8e49a316724962e8ff2439026a17eb4209ea457d31a6a34ef",
+      "created_at": "2026-12-06T05:26:40.373788+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float16",
+      "gpu": "Tesla T4",
+      "epoch": 8,
+      "cu_used": 0.06891240525111142
+    },
+    "DNI_t2_w1_a0.7364104020": {
+      "ckpt_sha256": "72857941ee188e33ed9e0b500501dc951df7e31e3267170d10fd0b6dd76f84b7",
+      "created_at": "2026-12-06T04:32:48.141570+00:00",
+      "git_commit": "6ab266ecb76a51560f60abf4c6e9ff48a2a2b62d",
+      "precision": "float32",
+      "gpu": "CPU",
+      "epoch": 8,
+      "cu_used": 0.0
+    }
+  }
+}
