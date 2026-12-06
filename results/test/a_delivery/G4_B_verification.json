@@ -1,0 +1,51 @@
+{
+  "p4_evaluation_commit": "8785ff81c17c04da7859d11a03cef33fbd8a12e9",
+  "g3_freeze_commit": "769fb5a2cfa98ee2fe06ec1159acf4ed9e0a0f6d",
+  "predictions_zip_sha256": "c684f08b6a384079cece352be2278e3843519f679d33093a858343ed43b2771d",
+  "a_receipt_sha256": "157cb1ddf5e8b8931b2d39afe0dc5db3163d14156106616000dc69cfdd576b78",
+  "a_comparison_csv_sha256": "ffe56d5b69cb28c9f7e419eb02304f3e4b2dcf344e81061ab6d6b76435b664fb",
+  "p4_export_runs_after_freeze": 9,
+  "cases": [
+    "BRATS_002",
+    "BRATS_043",
+    "BRATS_123",
+    "BRATS_018",
+    "BRATS_168"
+  ],
+  "comparison_count": 50,
+  "comparisons": {
+    "FH_vol": {
+      "count": 20,
+      "max_abs_difference": "0"
+    },
+    "Sh_edge": {
+      "count": 20,
+      "max_abs_difference": "0"
+    },
+    "AUROC": {
+      "count": 10,
+      "max_abs_difference": "0"
+    }
+  },
+  "primary_endpoints": {
+    "H1": "支持",
+    "H2": "支持",
+    "H3": "部分支持"
+  },
+  "p4_figures": 12,
+  "review_date": "2026-12-06",
+  "a_receipt": "20261206_A_to_B_G4.md",
+  "a_comparison_csv": "P4_five_case_comparison.csv",
+  "three_case_reproduction": {
+    "source": "A receipt",
+    "runs": [
+      "C",
+      "S_w1"
+    ],
+    "cases": 3,
+    "arrays": 12,
+    "reported_max_abs_difference": "0.0009765625",
+    "threshold": "0.001",
+    "raw_json_in_received_materials": false
+  }
+}
