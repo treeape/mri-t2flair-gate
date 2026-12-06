@@ -37,7 +37,7 @@
   "a_receipt": "20261206_A_to_B_G4.md",
   "a_comparison_csv": "P4_five_case_comparison.csv",
   "three_case_reproduction": {
-    "source": "A receipt",
+    "source": "A array-level reproduction report",
     "runs": [
       "C",
       "S_w1"
@@ -46,6 +46,22 @@
     "arrays": 12,
     "reported_max_abs_difference": "0.0009765625",
     "threshold": "0.001",
-    "raw_json_in_received_materials": false
+    "raw_json_in_received_materials": true,
+    "raw_json": "P4_three_case_reproducibility.json",
+    "raw_json_sha256": "f3c67802650fb0688434e96311e35b8aa3e6f46f45aeeaa1fee2ad3bb2d82556",
+    "case_ids": [
+      "BRATS_002",
+      "BRATS_043",
+      "BRATS_123"
+    ],
+    "verified_max_abs_difference": "0.0009765625",
+    "max_abs_difference_by_array": {
+      "b": "0.00048828125",
+      "mc_var": "0.000030517578125",
+      "mu": "0.0009765625",
+      "x": "0.0009765625"
+    },
+    "p4_original_npz_hashes_verified": 6,
+    "report_checks_passed": true
   }
 }
