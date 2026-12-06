@@ -1,9 +1,9 @@
 contract_version: v1.0
 preprocess_version: proc_v1
-g3_status: ready_for_signoff
+g3_status: frozen
 prepared_on: '2026-12-05'
 reviewed_on: '2026-12-06'
-frozen_on: null
+frozen_on: '2026-12-06'
 calibration_split: val
 calibration_cases: 73
 split_sha256: ae0de5372ac81308f54cfa0891382e1d8ea72aae5df9dacb3de7be20ff914032
