@@ -1,0 +1,58 @@
+{
+  "g3_freeze_commit": "769fb5a2cfa98ee2fe06ec1159acf4ed9e0a0f6d",
+  "g3_freeze_tag_sha": "7eb1d03402e979616b9d6294c5430c7fe8687448",
+  "g3_freeze_time": "2026-12-06T04:10:03+00:00",
+  "eval_config_sha256": "9b20276ce76d308ea4052a62437c425de75f90f7b5126e4544bef3baeac318b7",
+  "test_ids_sha256": "1758e5247414d3d8afa27e945e3b225247663a373b968d898e4e4ebacf90b994",
+  "created_at": "2026-12-06T05:51:52.843333+00:00",
+  "gpu": "Tesla T4",
+  "precision": "float16",
+  "seed": 42,
+  "batch_size": 16,
+  "original_gpu_zip_sha256": "c9081d84c1b0f31cb705def489ea831145e053693f6439a9b89062572d0818be",
+  "original_manifest_sha256": "709f4a678de103e58cf2823e05909a4b695a89c9b370bfbd9d6e2f658ec40d08",
+  "case_ids": [
+    "BRATS_002",
+    "BRATS_043",
+    "BRATS_123"
+  ],
+  "max_absolute_difference": 0.0009765625,
+  "threshold": 0.001,
+  "passed": true,
+  "comparisons": {
+    "C_t2_s42": {
+      "checkpoint_sha256": "6d073d906f0932fe9d206b4d302b2f06e2ce6cf99659a411ce4119559c0c67fc",
+      "cases": {
+        "BRATS_002": {
+          "mu": 0.0009765625,
+          "b": 0.00048828125,
+          "mc_var": 2.6702880859375e-05
+        },
+        "BRATS_043": {
+          "mu": 0.0009765625,
+          "b": 0.00048828125,
+          "mc_var": 3.0517578125e-05
+        },
+        "BRATS_123": {
+          "mu": 0.0009765625,
+          "b": 0.0003662109375,
+          "mc_var": 2.288818359375e-05
+        }
+      }
+    },
+    "S_t2_w1_s42": {
+      "checkpoint_sha256": "dacb5f25fcc56d778fed47d3ebe649b837de5877d915fc9bbd7a1aa08421fc3a",
+      "cases": {
+        "BRATS_002": {
+          "x": 0.0009765625
+        },
+        "BRATS_043": {
+          "x": 0.0009765625
+        },
+        "BRATS_123": {
+          "x": 0.0009765625
+        }
+      }
+    }
+  }
+}
