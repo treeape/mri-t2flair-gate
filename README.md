@@ -68,6 +68,21 @@ python -m scripts.make_p3_colab --data data/raw/p3_production/20261204_P3_train_
 
 恢复原训练提交 `043c3da` 的导出时，在上面的笔记本生成命令末尾加 `--training-commit 043c3da`。生成的笔记本内置修正代码，按原提交核对已完成的 checkpoint，并记录实际执行导出的提交。
 
+## P4 正式测试评价
+
+使用包含 `g3-freeze` 的 P4 评价分支。先取得 A 的测试 ZIP 和 SHA-256 文件及原版 `proc_v1.tar`，准备已解包的 `proc/` 和正式 SEG 权重。现有 `proc/` 中的 73 个测试输入会逐例与原版 TAR 核对。`--out` 指向新的复算目录。
+
+```bash
+git fetch origin tag g3-freeze
+python -m src.eval.p4_delivery A_to_B_P4_test_predictions.zip A_to_B_P4_test_predictions.zip.sha256 tmp/p4_received
+sh scripts/reproduce_eval.sh --test --delivery tmp/p4_received --out tmp/p4_repro --progress-dir tmp/p4_progress
+sh scripts/reproduce_eval.sh --test-seg --delivery tmp/p4_received --ckpt path/to/SEG_flair_s42/best.pt --out tmp/p4_repro/segmentation_per_case.csv
+sh scripts/reproduce_eval.sh --test-summary --out tmp/p4_repro --segmentation tmp/p4_repro/segmentation_per_case.csv
+sh scripts/reproduce_eval.sh --test-figures --delivery tmp/p4_received --out tmp/p4_repro
+```
+
+独立复算指定病例时，给 `--test` 增加 `--cases` 及病例 ID。正式统计需要 73 例完整逐例表。分割也可使用支持 CUDA 的 PyTorch，先用 `--test-masks export --device cuda --ckpt path/to/SEG_flair_s42/best.pt` 导出，再用 `--test-masks measure --out tmp/p4_repro/segmentation_per_case.csv` 评分。两步都要传入同一 `--delivery tmp/p4_received --masks tmp/p4_masks`。GPU 推理使用 FP32 并关闭 TF32。
+
 ## 成员间文件交接
 
 A 和 B 通过夸克网盘交接数据归档、预测包等大文件。交接文档、SHA-256 校验文件和小型日志直接通过微信发送。收到归档后，先按随附的 SHA-256 核对，再解压使用。
