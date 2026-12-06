@@ -42,42 +42,43 @@ def load_case(proc, pred, case, manifest=None, *, runs=None, split="pilot_val"):
         raise ValueError("This loader is limited to validation predictions")
     if runs is None:
         runs = RUNS
+    return load_prediction_case(proc, pred, case, runs, split, manifest)
+
+
+def load_prediction_case(proc, pred, case, runs, split, manifest):
     data = read_case(proc, case, ("flair", "brain", "label", "t2"))
     brain = data["brain"] > 0
     box = crop(brain | (data["label"] > 0))
     volumes = {}
     for method, run in runs.items():
-        path = pred / run / split / f"{case}.npz"
-        if manifest is not None:
-            record = manifest["runs"][run]["cases"][case]
-            if (
-                path.stat().st_size != record["bytes"]
-                or digest(path) != record["sha256"]
-            ):
-                raise ValueError(f"{path}: inconsistent with handoff checksum")
-        keys = ("mu", "b", "mc_var") if method == "C" else ("x",)
-        with np.load(path, allow_pickle=False) as archive:
-            if set(archive.files) != set(keys):
-                raise ValueError(f"{path}: unexpected keys")
-            for key in keys:
-                array = archive[key]
-                if (
-                    array.shape != VOLUME_SHAPE
-                    or array.dtype != np.float16
-                    or not np.isfinite(array).all()
-                    or np.any(array[~brain] != 0)
-                ):
-                    raise ValueError(
-                        f"{path}: invalid {key} geometry, type, intensity or mask"
-                    )
-                if (key == "b" and np.any(array[brain] <= 0)) or (
-                    key == "mc_var" and (array.min() < 0 or array.max() == 0)
-                ):
-                    raise ValueError(f"{path}: invalid uncertainty values")
-                volumes[method if key in ("x", "mu") else key] = np.ascontiguousarray(
-                    array[box], dtype=np.float32
-                )
+        record = manifest["runs"][run]["cases"][case] if manifest is not None else None
+        volumes.update(read_prediction(pred / run / split / f"{case}.npz", method, brain, box, record))
     return ({k: np.ascontiguousarray(v[box]) for k, v in data.items()}, volumes, box)
+
+
+def read_prediction(path, method, brain, box, record):
+    if record is not None and (path.stat().st_size != record["bytes"] or digest(path) != record["sha256"]):
+        raise ValueError(f"{path}: inconsistent with handoff checksum")
+    keys = ("mu", "b", "mc_var") if method == "C" else ("x",)
+    volumes = {}
+    with np.load(path, allow_pickle=False) as archive:
+        if set(archive.files) != set(keys):
+            raise ValueError(f"{path}: unexpected keys")
+        for key in keys:
+            array = archive[key]
+            if (
+                array.shape != VOLUME_SHAPE
+                or array.dtype != np.float16
+                or not np.isfinite(array).all()
+                or np.any(array[~brain] != 0)
+            ):
+                raise ValueError(f"{path}: invalid {key} geometry, type, intensity or mask")
+            if (key == "b" and np.any(array[brain] <= 0)) or (
+                key == "mc_var" and (array.min() < 0 or array.max() == 0)
+            ):
+                raise ValueError(f"{path}: invalid uncertainty values")
+            volumes[method if key in ("x", "mu") else key] = np.ascontiguousarray(array[box], dtype=np.float32)
+    return volumes
 
 
 def ause_curve(error, score, retained):

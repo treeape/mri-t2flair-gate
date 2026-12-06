@@ -1,5 +1,7 @@
 """Apply the v1.0 2.5D FLAIR segmenter to a single volume."""
 
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 

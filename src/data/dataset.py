@@ -1,5 +1,7 @@
 """Load proc_v1 volumes and form 2.5D training examples."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import os
