@@ -1,4 +1,4 @@
-"""Export identity or U-Net validation predictions in the v1.0 format."""
+"""Export identity or U-Net predictions in the v1.0 format."""
 
 import argparse
 from contextlib import contextmanager
@@ -23,6 +23,9 @@ from src.models.unet import UNet
 
 
 P1_SPLITS = ("pilot_val", "val")
+EXPORT_SPLITS = (*P1_SPLITS, "test")
+REPO_ROOT = Path(__file__).resolve().parents[2]
+FREEZE_REF = "refs/tags/g3-freeze"
 
 
 @contextmanager
@@ -41,8 +44,53 @@ def _lock_run(path: Path):
 
 
 def _git_commit() -> str:
-    repo = Path(__file__).resolve().parents[2]
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip()
+
+
+def frozen_test_plan(split_file: Path, config: Path | None) -> tuple[dict, tuple[str, ...], dict]:
+    """Resolve and verify the signed test cohort and weight inventory before reading inputs."""
+    import yaml
+
+    try:
+        tag_oid = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--quiet", f"{FREEZE_REF}^{{tag}}"], cwd=REPO_ROOT, text=True,
+        ).strip()
+        commit = subprocess.check_output(
+            ["git", "rev-parse", f"{tag_oid}^{{commit}}"], cwd=REPO_ROOT, text=True,
+        ).strip()
+        subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=REPO_ROOT, check=True)
+        tag_time = subprocess.check_output(
+            ["git", "for-each-ref", "--format=%(taggerdate:unix)", FREEZE_REF], cwd=REPO_ROOT, text=True,
+        ).strip()
+        frozen = subprocess.check_output(["git", "show", f"{commit}:configs/eval_frozen.yaml"], cwd=REPO_ROOT)
+        frozen_split = subprocess.check_output(["git", "show", f"{commit}:data/split.json"], cwd=REPO_ROOT)
+    except subprocess.CalledProcessError as error:
+        raise ValueError("Test export requires an annotated g3-freeze tag in the current history") from error
+
+    if not tag_time or datetime.now(timezone.utc).timestamp() <= int(tag_time):
+        raise ValueError("Test export must take place after the G3 freeze timestamp")
+    if config is None or Path(config).read_bytes() != frozen:
+        raise ValueError("Test export requires the exact configuration at g3-freeze")
+    if Path(split_file).read_bytes() != frozen_split:
+        raise ValueError("Test split differs from the G3 freeze")
+    approved = yaml.safe_load(frozen)
+    cases = split_cases(split_file, "test")
+    if (
+        approved["g3_status"] != "frozen"
+        or not approved["frozen_on"]
+        or len(cases) != 73
+        or hashlib.sha256(frozen_split).hexdigest() != approved["split_sha256"]
+        or hashlib.sha256(",".join(sorted(cases)).encode()).hexdigest() != approved["test_ids_sha256"]
+    ):
+        raise ValueError("G3 does not specify a frozen, verified 73-case test cohort")
+    provenance = {
+        "g3_freeze_commit": commit,
+        "g3_freeze_tag_sha": tag_oid,
+        "g3_freeze_time": datetime.fromtimestamp(int(tag_time), timezone.utc).isoformat(),
+        "eval_config_sha256": hashlib.sha256(frozen).hexdigest(),
+        "test_ids_sha256": approved["test_ids_sha256"],
+    }
+    return approved, cases, provenance
 
 
 @torch.inference_mode()
@@ -96,8 +144,8 @@ def export_predictions(
     training_hours: float = 0.0,
     cu_per_hour: float = 0.0,
 ) -> Path:
-    if split not in P1_SPLITS:
-        raise ValueError(f"P1 only exports {', '.join(P1_SPLITS)}")
+    if split not in EXPORT_SPLITS:
+        raise ValueError(f"Unknown export split: {split}")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", run_id):
         raise ValueError(f"Invalid run ID: {run_id!r}")
     if not keys or set(keys) - {"x", "mu", "b", "mc_var"} or len(keys) != len(set(keys)):
@@ -109,7 +157,23 @@ def export_predictions(
     if any(not math.isfinite(value) or value < 0 for value in (cu_used, training_hours, cu_per_hour)):
         raise ValueError("Training time, CU usage, and CU rate must be finite and nonnegative")
 
-    case_ids = split_cases(split_file, split)
+    test = split == "test"
+    if test:
+        approved, case_ids, provenance = frozen_test_plan(split_file, config)
+        expected_checkpoint = approved["checkpoint_sha256"].get(run_id)
+        expected_keys = {"mu", "b", "mc_var"} if run_id == approved["reference_runs"]["C"] else {"x"}
+        matched_dni = run_id == approved["fusion"]["DNI"]["run_id"]
+        expected_runtime = ("cpu", None, 8) if matched_dni else ("cuda", torch.float16, 16)
+        if (
+            expected_checkpoint is None
+            or modalities != "t2"
+            or set(keys) != expected_keys
+            or mc_passes != (20 if "mc_var" in expected_keys else 0)
+            or (device_name, amp_dtype, batch_size) != expected_runtime
+        ):
+            raise ValueError("Test run, input, keys, or precision differ from the formal validation export")
+    else:
+        case_ids = split_cases(split_file, split)
     model = None
     checkpoint_sha = ""
     input_keys = MODALITIES[modalities]
@@ -126,6 +190,8 @@ def export_predictions(
             raise ValueError("A trained run requires --ckpt")
         checkpoint = Path(ckpt).read_bytes()
         checkpoint_sha = hashlib.sha256(checkpoint).hexdigest()
+        if test and checkpoint_sha != expected_checkpoint:
+            raise ValueError(f"{run_id}: checkpoint SHA-256 differs from the G3 freeze")
         payload = torch.load(io.BytesIO(checkpoint), map_location="cpu", weights_only=True)
         if not isinstance(payload, dict):
             raise ValueError(f"{ckpt}: expected a state dict or a model checkpoint")
@@ -158,6 +224,8 @@ def export_predictions(
         model_metadata["mc_passes"] = mc_passes
     if training_commit is not None:
         model_metadata["training_git_commit"] = training_commit
+    if test:
+        model_metadata.update(provenance, precision="float16" if amp_dtype else "float32")
     with _lock_run(run_root / ".export.lock"):
         previous = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
         mismatched = [key for key, value in model_metadata.items() if previous.get(key) != value]
@@ -165,8 +233,8 @@ def export_predictions(
             raise ValueError(f"{meta_path}: run configuration differs in {', '.join(mismatched)}")
         splits = list(previous.get("splits_exported", []))
         for previous_split in splits:
-            if previous_split not in P1_SPLITS:
-                raise ValueError(f"{meta_path}: incompatible export history for P1")
+            if previous_split not in EXPORT_SPLITS:
+                raise ValueError(f"{meta_path}: incompatible export history")
             example = next((run_root / previous_split).glob("*.npz"), None)
             if example is None:
                 raise ValueError(f"{meta_path}: {previous_split} has no prediction files")
@@ -176,11 +244,15 @@ def export_predictions(
         expected_names = {f"{case_id}.npz" for case_id in case_ids}
         if any(path.name not in expected_names for path in destination.glob("*.npz")):
             raise ValueError(f"{destination}: contains predictions outside the requested case list")
+        if test and split in splits:
+            if {path.name for path in destination.glob("*.npz")} != expected_names:
+                raise ValueError(f"{destination}: the published test export is incomplete")
+            return destination
         with TemporaryDirectory(prefix=f".{split}-", dir=run_root) as directory:
             scratch = Path(directory)
             staged = scratch / "cases"
             staged.mkdir()
-            for case_id in case_ids:
+            for i, case_id in enumerate(case_ids, 1):
                 arrays = read_case(proc_root, case_id, (*input_keys, "brain"))
                 if model is None:
                     predictions = {"x": arrays["t2"]}
@@ -194,6 +266,8 @@ def export_predictions(
                 if not all(np.isfinite(values).all() for values in masked.values()):
                     raise ValueError(f"{case_id}: non-finite values in masked predictions")
                 np.savez_compressed(staged / f"{case_id}.npz", **masked)
+                if test and (i % 10 == 0 or i == len(case_ids)):
+                    print(f"{run_id}: {i}/{len(case_ids)} test predictions", flush=True)
 
             if destination.exists():
                 for filename in expected_names:
