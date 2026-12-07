@@ -15,3 +15,5 @@
 2026-12-05,20261205T113140374207Z_repack,CPU,0.08,0.008706,0.000697,P3 CPU 重打包中断（按会话 CU 与参考速率回推时长）,P3_val_repack
 2026-12-05,20261205T113820465671Z_repack,CPU,0.08,0.024421,0.001954,P3 CPU 重打包中断（按会话 CU 与参考速率回推时长）,P3_val_repack
 2026-12-05,20261205T115301480677Z_repair,Tesla T4,2.0,0.305754,0.611508,P3 复用六套预测并补齐两套 DNI（同步前估算）,P3_val_repair
+2026-12-06,verified_delivery.json#exports,Tesla T4,2.0,0.764698,1.529397,P4 正式测试的 8 项 GPU 导出计时汇总。按 T4 参考速率估算，引自 results/test/verified_delivery.json,P4_test_gpu_exports
+2026-12-07,5227597,本地 CPU / RTX 3060 Laptop GPU,,,0,P5 在 B 的本机干净环境复现，Colab CU 为 0。A 在本机编译论文和登记 G5,P5_clean_reproduction

@@ -1,0 +1,21 @@
+% =============================================================================
+% Representative and Rule-Selected Failure Case Figures (g4 / 0ca1dde)
+% Sources:
+%   - results/test/figures/Representative_1.png (BRATS_024, axial z=115)
+%   - results/test/figures/F3_1.png (BRATS_297, axial z=113)
+%   - results/test/failure_cases.md
+% Placed cleanly before `\FloatBarrier` so no figure ever enters References.
+% =============================================================================
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=0.66\textwidth]{figures/Representative_1.png}
+  \caption{Rule-selected representative test subject (\texttt{BRATS\_024}, axial $z=115$; G-b extra-lesional FH $293~\mathrm{mm}^3$), whose $12.54\%$ relative FH reduction from Global to G-b was closest to the median among subjects with positive Global FH. Panels show T2w input, acquired FLAIR (``Real FLAIR'', blue lesion contour), $C$, $S_{w1}$, Global, G-b (zoomed inset and orange profile line), Laplace scale $b$, and absolute G-b error; bottom plots normalized profiles across the orange line (blue band: lesion; dotted line: frozen $t_h = 0.82568$).}
+  \label{fig:rep-case}
+\end{figure*}
+
+\begin{figure*}[tp]
+  \centering
+  \includegraphics[width=0.60\textwidth]{figures/F3_1.png}
+  \caption{Rule-selected confident-error failure case (rule F3: \texttt{BRATS\_297}, axial $z=113$; G-b FH $56~\mathrm{mm}^3$). Yellow overlay on G-b marks large absolute errors ($\lvert x_{\mathrm{G\text{-}b}} - x\rvert > 0.20$) at or below the subject's 20th percentile of $b$ within the brain mask ($b \le 0.03992$, $131{,}462$ voxels in 3D). The display ranges are $0$ to the within-brain 95th percentile for $b$ and $0$ to $0.40$ for absolute error.}
+  \label{fig:failure-f3}
+\end{figure*}

@@ -1,0 +1,98 @@
+% =============================================================================
+% Section 6: Discussion (10-page IEEE TMI layout; DNI LMF restricted to Table II)
+% Grounded strictly in P5 Common Writing Agreement v1.1 and `g4` (`0ca1dde`):
+%   - results/val/validation_report.md (val FH: G-b 685.1 vs Global 666.8 mm^3)
+%   - results/test/summary.csv (DNI LMF 0.38934; descriptive DNI-0.8 0.38854),
+%     primary_endpoints.md, uncertainty_summary.csv, failure_cases.md
+% =============================================================================
+
+\subsection{The Sharpness and Lesion-Fidelity Trade-Off}
+\label{sec:disc_tradeoff}
+Within this training protocol, conditional PatchGAN fine-tuning moved
+lesion-edge sharpness much closer to acquired FLAIR while multiplying
+extra-lesional FH nearly eightfold (\(94.55\) to \(743.29~\mathrm{mm}^3\)).
+Simultaneously, fine-tuning lowered intra-lesional omission relative to
+\ModelC{} (LMF \(0.40183\) vs.\ \(0.47852\)) and improved segmentation (Dice
+\(0.83247\) vs.\ \(0.79829\); median HD95 \(6.000\) vs.\ \(14.071\,\mathrm{mm}\)).
+Evaluating FH alone is thus insufficient: conservative regression curbs
+false hyperintensities while attenuating true lesion signal, whereas sharper
+adversarial synthesis aids lesion visibility at the cost of extra-lesional
+artifacts.
+Uncertainty gating (\Gb{}) cut \(56.65\%\) of \(\Swone{}\)'s mean FH while
+keeping Dice within \(0.00235\) (\(0.83012\) vs.\ \(0.83247\)) and slightly
+raising LMF (\(0.42123\) vs.\ \(0.40183\)); all LMF and segmentation
+comparisons are descriptive.
+
+Two descriptive patterns emerge across fusion families at matched sharpness.
+First, among the methods in Table~\ref{tab:main-results}, weight-space
+interpolation (\DNI{}) achieved the lowest mean LMF (\(0.38934\); descriptive
+grid point DNI-0.8 was \(0.38854\)) but retained much higher FH
+(\(537.78~\mathrm{mm}^3\)) than image-space blends at slightly lower
+sharpness (\(0.79922\)).
+A possible explanation is that parameter interpolation traverses feature
+space nonlinearly, retaining adversarial contrast amplification at
+intermediate \(\alpha\), whereas image-space blending directly damps
+excursions \(x_{\Swone} - \mu\).
+Second, \Gmc{} (\(243.97~\mathrm{mm}^3\)) and \Gdis{}
+(\(280.63~\mathrm{mm}^3\)) yielded lower descriptive FH than \Gb{}
+(\(322.23~\mathrm{mm}^3\)), while permuting the frozen \Gb{} gate (\Grand{})
+raised FH to \(422.78~\mathrm{mm}^3\) (sharpness \(0.81770\)); because \Gmc{}
+and \Gdis{} were not prespecified primary comparators, these differences are
+hypothesis-generating.
+
+\subsection{Incremental Benefit and Stability of Spatial Gating}
+\label{sec:disc_gating}
+Although \Gb{} met the joint H2 criteria against \(\Swone{}\) and \Global{},
+the rank test and mean paired difference reflect distinct aspects of
+heavy-tailed FH volumes.
+Across the 73 test subjects, \Gb{} reduced FH versus \Global{} in 42 cases
+(12 tied, 19 higher; Holm Wilcoxon \(p = 0.023107\)), yet outliers produced
+a small mean paired difference of \(-4.36~\mathrm{mm}^3\) with a
+zero-crossing 95\% CI (\([-25.95,\,17.23]~\mathrm{mm}^3\)), and descriptive
+volume strata switched sign (\(+9.16\) middle vs.\ \(-5.22\),
+\(-16.89~\mathrm{mm}^3\) small/large).
+Crucially, on the 73 validation subjects at matched \(R = 0.70\), mean FH
+ordering reversed (\Gb{} \(685.1\) vs.\ \Global{} \(666.8~\mathrm{mm}^3\)),
+and frozen parameters shifted slightly in test sharpness retention
+(\(R = 0.71095\) vs.\ \(0.70526\)).
+Hence spatial gating reliably suppresses FH relative to an unblended GAN, but
+any average incremental benefit of Laplace-scale gating over a
+sharpness-matched global blend is small and unstable across cohorts.
+
+\subsection{Error Localization and Confident Failures}
+\label{sec:disc_localization}
+Partial support for H3 helps explain this modest incremental gain.
+Although \(b\) beat \(\lVert\nabla\mu\rVert\) for ranking
+\(\lvert x_{\Swone} - x\rvert > 0.10\) (AUROC \(0.66732\) vs.\ \(0.63979\)),
+it fell well short of the \(0.80\) mean and \(0.70\) CI lower-bound targets.
+A plausible mechanism is target mismatch: \(b\) models the heteroscedastic
+residual scale of the conservative \ModelC{}, not errors introduced later by
+adversarial fine-tuning in \(\Swone{}\).
+Consistent with subject-level medical uncertainty
+miscalibration~\cite{jungo2019reliability,saksena2026pathology}, rule F3
+(\texttt{BRATS\_297}, Fig.~\ref{fig:failure-f3}) shows \(>1.3 \times 10^5\)
+large gated errors (\(>0.20\)) inside the lowest fifth of predicted \(b\),
+keeping the gate open where synthesis fails.
+Conversely, on the separate \(\Swone{}\) FH-voxel target,
+\(\lvert x_{\Swone} - \mu\rvert\) (AUROC \(0.92763\), AUPRC \(0.04043\)) and
+\(\sqrt{\sigma_{\mathrm{mc}}^2}\) (\(0.87893\)) ranked FH voxels higher
+descriptively than \(b\) (\(0.86331\)), suggesting a candidate explanation
+for the lower descriptive FH of \Gdis{} and \Gmc{}, while low AUPRC reflects
+severe FH voxel rarity.
+
+\subsection{Study Scope and Limitations}
+\label{sec:disc_limitations}
+Five boundaries qualify these findings: (1)~one public dataset (MSD
+\texttt{Task01\_BrainTumour}), one training seed (\(42\)), and a 2.5D U-Net
+leave multi-center, multi-seed, 3D, and diffusion models untested;
+(2)~H1 compares \ModelC{} with the full 8-epoch joint \(L_1+\mathrm{LSGAN}\)
+fine-tuning stage rather than equalized steps;
+(3)~FH and LMF are operational image-level surrogates sensitive to frozen
+thresholds (validation \(\pm 20\%\) perturbations confirmed strong \(t_h\)
+scaling), not radiologist diagnoses;
+(4)~the paired-modality brain mask \(B\) requires T2w-only skull stripping
+for prospective missing-FLAIR deployment; and
+(5)~while checkpoint digests, frozen manifests, and 3-case/5-case
+reproducibility checks were verified at \texttt{g4}, exact Colab T4
+Python/PyTorch/CUDA patch versions and final billing statements were not
+archived, constraining bit-exact replay of the original training sessions.

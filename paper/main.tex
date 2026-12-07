@@ -1,0 +1,111 @@
+% =============================================================================
+% First TMI-format review of the consolidated course-project manuscript.
+% Shared Working Title (P5 Common Writing Agreement, v1.1, 2026-12-06):
+%   "Evaluating Sharpness and Lesion Fidelity in T2w-to-FLAIR Synthesis
+%    with Uncertainty-Gated Fusion"
+% Evidence Baseline:
+%   - Signed test results: git tag `g4` (commit 0ca1dde) / `g3-freeze` (769fb5a)
+%   - Member B Round-1 base: branch `b/p5-writing` (commit 1ed4f16)
+%   - Consolidates all 12 Round-1 PDF review fixes + complete Results/Discussion/
+%     Conclusion working drafts for joint A+B sign-off and Skill-track handoff.
+% Uses the IEEE EMBS TMI LaTeX author kit with IEEEtran.bst.
+% =============================================================================
+\RequirePackage{xcolor}
+\documentclass[journal,twoside,web]{ieeecolor}
+\usepackage{tmi}
+
+\usepackage[T1]{fontenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx,textcomp}
+\usepackage{placeins}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric,calc}
+\usepackage[hidelinks]{hyperref}
+
+% Use the class's regular running head on page one for this review copy.
+\makeatletter
+\let\ps@titlepagestyle\ps@headings
+\makeatother
+\markboth{COURSE PROJECT MANUSCRIPT FOR REVIEW}{T2W-TO-FLAIR SYNTHESIS WITH UNCERTAINTY-GATED FUSION}
+
+% Unified mathematical macros
+\newcommand{\R}{\ensuremath{\mathbb{R}}}
+\newcommand{\ModelC}{\text{Model~$C$}}
+\newcommand{\Swone}{\ensuremath{S_{w1}}}
+\newcommand{\Swthree}{\ensuremath{S_{w3}}}
+\newcommand{\Swzero}{\ensuremath{S_{w0.3}}}
+\newcommand{\Gb}{\text{G-b}}
+\newcommand{\Gmc}{\text{G-mc}}
+\newcommand{\Gdis}{\text{G-dis}}
+\newcommand{\Grand}{\text{G-rand}}
+\newcommand{\Global}{\text{Global}}
+\newcommand{\DNI}{\text{DNI}}
+\newcommand{\SEG}{\text{SEG}}
+\newcommand{\Shedge}{\ensuremath{\mathrm{Sh}_{\mathrm{edge}}}}
+\newcommand{\Shbrain}{\ensuremath{\mathrm{Sh}_{\mathrm{brain}}}}
+\newcommand{\FHvol}{\ensuremath{\mathrm{FH}_{\mathrm{vol}}}}
+\newcommand{\FHcount}{\ensuremath{\mathrm{FH}_{\mathrm{count}}}}
+\newcommand{\FHrim}{\ensuremath{\mathrm{FH}_{\mathrm{vol,rim}}}}
+\newcommand{\LMF}{\ensuremath{\mathrm{LMF}}}
+\newcommand{\LCM}{\ensuremath{\mathrm{LCM}}}
+\newcommand{\HD}{\ensuremath{\mathrm{HD95}}}
+\newcommand{\OmegaOut}{\ensuremath{\Omega_{\mathrm{out}}}}
+\newcommand{\mbrain}{\ensuremath{m_{\mathrm{brain}}}}
+
+\begin{document}
+
+\title{Evaluating Sharpness and Lesion Fidelity in\\T2w-to-FLAIR Synthesis with\\Uncertainty-Gated Fusion}
+
+% Author tokens confirmed by team: yuanquan, chenbowen, banbinchao, yumaohua.
+\author{Quan~Yuan, Bowen~Chen, Binchao~Ban, and Maohua~Yu\endgraf}
+
+\maketitle
+
+\input{sections/abstract}
+
+\begin{IEEEkeywords}
+False hyperintensity, image synthesis, lesion fidelity, magnetic resonance imaging, uncertainty estimation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+\input{sections/introduction}
+
+\section{Related Work}
+\label{sec:related_work}
+\input{sections/related_work}
+
+\section{Methods}
+\label{sec:methods}
+\input{sections/methods}
+
+\section{Experimental Setup}
+\label{sec:experimental_setup}
+\input{sections/data}
+\input{sections/implementation}
+\input{sections/evaluation}
+
+\input{sections/results}
+
+\section{Discussion}
+\label{sec:discussion}
+\input{sections/discussion}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\input{sections/conclusion}
+
+% Ensure all body tables and figures flush cleanly before Acknowledgment and References.
+\FloatBarrier
+
+\section*{Acknowledgment}
+Google Antigravity and OpenAI Codex assisted with drafting, code verification, and editing. Quantitative results were checked against the signed study archive (\texttt{g4}, \texttt{0ca1dde}).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

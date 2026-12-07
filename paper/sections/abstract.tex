@@ -1,0 +1,10 @@
+% =============================================================================
+% Consolidated Abstract (IEEE TMI <= 250-word limit; aligned with g4 & B 1ed4f16)
+% Sources (g4 / 0ca1dde):
+%   - results/test/primary_endpoints.csv, primary_endpoints.md
+%   - results/test/summary.csv, uncertainty_summary.csv, test_report.md
+%   - results/val/validation_report.md
+% =============================================================================
+\begin{abstract}
+Adversarial fine-tuning can sharpen lesion boundaries when synthesizing fluid-attenuated inversion recovery images from T2-weighted scans. It can also create false hyperintensities. We evaluated voxelwise uncertainty gating between a conservative regression model and its adversarially fine-tuned counterpart S\textsubscript{w1}. This retrospective study included 484 subjects, with 338 for training, 73 for validation, and 73 for testing. We chose fusion settings on the validation set to target a lesion-edge sharpness retention of 0.70 and froze the settings and false hyperintensity criteria before testing. Fine-tuning increased mean lesion-edge sharpness from 0.712 to 0.842 and mean extra-lesional false hyperintensity volume from 94.55 to 743.29 cubic millimeters, supporting the first hypothesis. Gating reduced the mean volume by 56.65 percent relative to the primary fine-tuned model S\textsubscript{w1}. The paired rank test favored gating over global blending at validation-selected settings (Holm-adjusted p-value, 0.0231). Both conditions for the second hypothesis were met. The mean paired difference versus global blending was \(-4.36\) cubic millimeters (95 percent bootstrap confidence interval, \(-25.95\) to 17.23), leaving the mean benefit uncertain. For localizing large errors, the uncertainty scale improved the mean area under the receiver operating characteristic curve from 0.640 for the gradient baseline to 0.667. It fell short of the prespecified 0.80 target, yielding partial support for the third hypothesis. Relative to S\textsubscript{w1}, gating lowered false hyperintensity while missing more high-signal lesion voxels.
+\end{abstract}

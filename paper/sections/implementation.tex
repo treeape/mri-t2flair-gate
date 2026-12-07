@@ -1,0 +1,42 @@
+% =============================================================================
+% Section 4.2: Implementation (Member A -- Task A5.3; tightened for 10-page TMI)
+% Avoids prose repetition of Table I schedules while preserving all unique
+% implementation, reproducibility, compute, and archival-limitation records.
+% Code, config & log provenance (git tag `g4`, commit 0ca1dde):
+%   - configs/p3_production.json, configs/eval_frozen.yaml
+%   - results/val/a_delivery/verification_A.json, compute_sessions.json
+%   - results/test/verified_delivery.json, segmentation_run.json,
+%     a_delivery/P4_three_case_reproducibility.json, G4_B_verification.json
+%   - logs/compute_log.csv, logs/p0_l4_throughput.json
+% =============================================================================
+
+\subsection{Implementation}
+\label{sec:implementation}
+
+Table~\ref{tab:training_setup} summarizes the executed objectives, optimizers, schedules, checkpoint selection rules, and median Tesla~T4 throughput across all formal production runs.
+
+\input{tables/training_setup}
+
+\paragraph{Training and Checkpoint Selection}
+All formal models trained on the 338-subject cohort (split seed~$42$; $41{,}351$ eligible axial slices/epoch with $\ge 5\%$ brain coverage), unpacked once per session to local memory-mapped \texttt{.npy} arrays.
+Augmentation consisted solely of synchronous RAS left--right flipping ($p = 0.5$) across input stack, target slice, and brain mask.
+All runs used batch size~$16$, base seed~$42$, deterministic per-epoch shuffling ($\text{seed}+\text{epoch}-1$), \texttt{channels\_last} layout, cuDNN benchmarking, and FP16 automatic mixed precision on Google Colab NVIDIA Tesla~T4 GPUs while computing all losses ($L_1$, Laplace NLL, LSGAN, Dice+BCE) in FP32.
+\ModelC{} and \SEG{} used AdamW~\cite{loshchilov2019adamw} (weight decay $0.01$, $\beta=(0.9,0.999)$) with cosine annealing~\cite{loshchilov2017sgdr} ($\eta_{\min}=0$), selecting checkpoints on the 20-subject \texttt{val\_monitor} subset across all 155 slices (epoch~15 minimum brain MAE for \ModelC{}; epoch~7 maximum whole-lesion Dice for \SEG{}, achieving $0.87555$ full-validation Dice on acquired FLAIR, above the $0.80$ gate).
+Sharp models ($\Swone{}, \Swthree{}, \Swzero{}$) used Adam~\cite{kingma2015adam} ($\beta=(0.5,0.999)$) from \ModelC{} epoch~15 with the final epoch~$8$ fixed a priori.
+
+\paragraph{Inference, Export, and Evaluation Environments}
+Exports covered all 155 slices/subject, were masked to $\mbrain$, verified finite, and saved as compressed \texttt{float16} archives with SHA-256 manifests.
+Eight GPU synthesis configurations (\ModelC{} with $20$ MC-Dropout passes, $\Swone{}, \Swthree{}, \Swzero{}$, and grid \DNI{} $\alpha \in \{0.2,0.4,0.6,0.8\}$) ran on Tesla~T4 in FP16 autocast (batch~$16$, seed~$42$; Welford variance in FP32), whereas the matched \DNI{} working point ($\alpha^* = 0.7364104020$) ran on CPU in FP32 (batch~$8$).
+Formal test segmentation produced $803$ masks across $11$ sources and $73$ subjects (Section~\ref{sec:evaluation}) using PyTorch \texttt{2.7.1+cu118} on an NVIDIA RTX~3060 Laptop GPU in strict FP32 with TF32 disabled (batch~$8$); a CPU/GPU cross-check on \texttt{BRATS\_002} ($10$ method pairs) showed maximum $|\Delta\mathrm{Dice}| = 3.72 \times 10^{-5}$ and $|\Delta\HD| = 0.0507\,\mathrm{mm}$.
+Non-GPU evaluation used Python~3.11 (\texttt{numpy==1.26.4}, \texttt{scipy==1.13.1}, \texttt{scikit-image==0.24.0}, \texttt{scikit-learn==1.5.2}, \texttt{torch==2.8.0+cpu}).
+Exact Python/PyTorch/CUDA patch versions of the Colab T4 training and export sessions were not preserved in archived logs (requirements specify \texttt{torch>=2.3}; the initial Colab L4 benchmark recorded PyTorch \texttt{2.14.1+cu130}, CUDA~\texttt{13.0}).
+
+\paragraph{Freeze Enforcement, Reproducibility, and Compute}
+All operational thresholds, fusion parameters, checkpoint SHA-256 digests, and the sorted test-ID hash were signed off under annotated Git tag \texttt{g3-freeze} (\texttt{769fb5a}, \texttt{2026-12-06T04:10:03Z}).
+The test exporter programmatically verified freeze ancestry, timestamp ordering, configuration integrity, and checkpoint digests; all $9$ formal test exports ($657$ archives, $803$ arrays) passed intake checks.
+Two reproducibility checks were archived at \texttt{g4} (\texttt{0ca1dde}): (i)~fresh T4 FP16 re-export of \ModelC{} and $\Swone{}$ on three test subjects (\texttt{BRATS\_002}, \texttt{BRATS\_043}, \texttt{BRATS\_123}; $12$ arrays) had maximum absolute difference $0.0009765625$ ($=2^{-10} < 0.001$); and (ii)~independent CPU cross-recalculation on five test subjects (\texttt{BRATS\_002}, \texttt{043}, \texttt{123}, \texttt{018}, \texttt{168}) matched all $50$ endpoints ($20$ $\FHvol$, $20$ $\Shedge$, $10$ AUROC; max difference~$0$).
+
+GPU sessions were logged in Colab Compute Units (CU) at $2.0\;\mathrm{CU/h}$ for T4 ($0.08\;\mathrm{CU/h}$ Colab CPU).
+Across $12$ P3 training/val-export sessions (cap $70\;\mathrm{CU}$), the $9$ sessions with complete pre-sync duration records totaled $28.15\;\mathrm{CU}$ (\ModelC{} $7.59$, $\Swone{}$ $4.94$, \SEG{} $10.32$, resumed $\Swthree{}$ $3.25$, resumed $\Swzero{}$ $1.35$, auxiliary $0.70\;\mathrm{CU}$); three interrupted sessions (initial $\Swthree{}, \Swzero{}$, initial export) lacked end timestamps, with a conservative $12$-session budget-guard sum of $64.32\;\mathrm{CU}$ ($< 70\;\mathrm{CU}$).
+P4 test GPU exports ($8$ runs) logged $1.53\;\mathrm{CU}$ ($1.05\;\mathrm{CU}$ for \ModelC{} with MC-Dropout; $0.069\;\mathrm{CU}$/deterministic run), and matched \DNI{} ran on local CPU ($0.0\;\mathrm{CU}$).
+Session-level Colab billing statements were not archived for reconciliation against the three unclosed P3 sessions; compute is therefore reported strictly from pre-sync estimates and budget guards.

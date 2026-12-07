@@ -1,0 +1,34 @@
+% =============================================================================
+% Section 1: Introduction (Member A -- Task A5.4; 10-page IEEE TMI layout)
+% Clarified G-rand: reuses frozen G-b gate with spatial permutation (no tuning).
+% Sources: P5 Common Writing Agreement v1.1; g4 (0ca1dde) configs/eval_frozen.yaml
+% =============================================================================
+
+Multi-contrast magnetic resonance imaging (MRI) is central to neuro-oncology because complementary sequences highlight distinct tissue compartments~\cite{menze2015brats,antonelli2022medical}.
+Fluid-attenuated inversion recovery (FLAIR) suppresses cerebrospinal fluid (CSF) so peritumoral edema and infiltrative lesions stand out against parenchyma, whereas T2-weighted (T2w) scans render both CSF and edema bright.
+Because clinical sequences are frequently missing or motion-corrupted, deep cross-modality MRI synthesis has attracted wide interest~\cite{dar2019pgan,yu2019eagans,ozbey2023syndiff,dayarathna2024review}.
+
+T2w-to-FLAIR synthesis remains governed by a perception--distortion trade-off~\cite{blau2018perception}.
+Pixel-wise regression averages over plausible high-frequency solutions, blurring lesion margins and suppressing hyperintense pathology.
+Conversely, adversarial distribution-matching losses sharpen boundaries but can introduce clinically hazardous structural hallucinations---including synthetic extra-lesional hyperintense foci mimicking satellite lesions---that global distortion metrics (MAE, PSNR, SSIM) miss~\cite{cohen2018hallucinate,bhadra2021hallucinations,tivnan2024hallucination}.
+Reliable evaluation therefore requires separating extra-lesional \emph{false hyperintensity} (FH) from intra-lesional \emph{lesion miss fraction} (\LMF{}), alongside edge sharpness and downstream segmentation.
+
+To navigate this trade-off without retraining separate models per operating point, prior work explored global image blending and network-parameter interpolation (ESRGAN, Deep Network Interpolation, \DNI{})~\cite{wang2018esrgan,wang2019dni}, spatially conditioned super-resolution control maps~\cite{park2022fxsr,park2023srooe}, and training-time uncertainty-guided progressive adversarial refinement~\cite{upadhyay2021upgan}.
+In principle, voxel-wise aleatoric uncertainty from heteroscedastic regression~\cite{kendall2017uncertainties} offers a lightweight post-hoc spatial gate: retaining sharp adversarial detail where confidence is high while retreating toward the conservative mean where uncertainty is elevated.
+Yet an open empirical question remains: under \emph{matched lesion-boundary sharpness} with strictly frozen hyperparameters, does voxel-wise uncertainty gating genuinely suppress extra-lesional FH more effectively than global image or parameter interpolation, and how accurately does learned heteroscedastic uncertainty localize adversarial errors?
+
+To avoid post-hoc tuning bias, we conducted a pre-registered, subject-level study on the 484-subject Medical Segmentation Decathlon (MSD) \texttt{Task01\_BrainTumour} cohort~\cite{antonelli2022medical} (338/73/73 train/val/test).
+We trained a 2.5D U-Net heteroscedastic regression model (\ModelC{}, denoted $C$, predicting mean $\mu$ and Laplace scale $b$), fine-tuned a conditional PatchGAN adversarial generator ($\Swone{}$, plus ablations $\Swzero{}, \Swthree{}$) from \ModelC{}, and trained an independent acquired-FLAIR segmenter (\SEG{}).
+We selected fusion parameters for \Gb{}, \Gmc{}, \Gdis{}, \Global{}, and \DNI{} on the 73 validation subjects using a lesion-edge sharpness retention target of $R=0.70$. The FH criteria followed Section~\ref{sec:evaluation}. Both the criteria and fusion parameters were locked at \texttt{g3-freeze}, and \Grand{} permuted the frozen \Gb{} gate within each subject.
+
+We tested three prespecified primary hypotheses via one-sided paired Wilcoxon signed-rank tests~\cite{wilcoxon1945ranking} with Holm correction~\cite{holm1979simple}:
+\begin{itemize}
+    \item \textbf{H1:} Within this training protocol, fine-tuning moves mean $\Shedge$ closer to acquired FLAIR ($1$) while increasing extra-lesional FH volume versus \ModelC{}.
+    \item \textbf{H2:} At validation-matched sharpness, \Gb{} cuts mean FH volume by $\ge 30\%$ versus $\Swone{}$ and lowers subject-level FH volume versus sharpness-matched \Global{} blending.
+    \item \textbf{H3:} Scale $b$ outperforms gradient baseline $\lVert\nabla\mu\rVert$ for detecting $|x_{\Swone}-x|>0.10$ and meets prespecified absolute thresholds (mean AUROC $\ge 0.80$, 95\% CI lower bound $> 0.70$).
+\end{itemize}
+
+Building on established components~\cite{kendall2017uncertainties,wang2018esrgan,wang2019dni,park2022fxsr,park2023srooe,upadhyay2021upgan}, this study provides a controlled, frozen-protocol empirical evaluation with three contributions:
+(1)~\emph{Joint lesion-level evaluation} jointly reporting $\Shedge$, operational extra-lesional FH, intra-lesional omission (\LMF{}, \LCM{}), and downstream segmentation;
+(2)~\emph{Frozen sharpness-matched comparison} across spatial gating (\Gb{}, \Gmc{}, \Gdis{}), an untuned permuted control (\Grand{}), global blending (\Global{}), and parameter interpolation (\DNI{}); and
+(3)~\emph{Scope and failure analysis} linking fusion behavior to voxel-wise error localization, lesion-volume strata, and rule-selected confident-error failures.

@@ -1,0 +1,140 @@
+% =============================================================================
+% Figure 1: End-to-End Methodology and Freeze Workflow Diagram (Member A -- A5.2)
+% Clarified Stage 2: G-rand reuses the frozen G-b gate map with per-subject
+% spatial permutation and undergoes no separate parameter selection.
+% Explicit short lines inside boxes prevent unexpected wrapping or crowding.
+% Requires TikZ libraries: arrows.meta, positioning, fit, backgrounds, calc.
+% Source provenance: git tag `g4` (commit 0ca1dde) & `g3-freeze` (769fb5a)
+% =============================================================================
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\footnotesize,
+    box/.style={rectangle, rounded corners=3pt, draw=black!75, fill=white, align=center, inner sep=4.5pt, line width=0.65pt},
+    model/.style={box, fill=blue!7, draw=blue!60!black, text width=3.55cm},
+    fusion/.style={box, fill=teal!8, draw=teal!60!black, text width=4.65cm},
+    evalbox/.style={box, fill=orange!10, draw=orange!65!black, text width=3.75cm},
+    statsbox/.style={box, fill=purple!7, draw=purple!60!black, text width=3.75cm},
+    freeze/.style={rectangle, dashed, draw=red!70!black, fill=red!5, rounded corners=3pt, align=center, inner sep=4.5pt, line width=0.85pt, text width=4.65cm},
+    stage/.style={rectangle, rounded corners=4pt, draw=black!35, fill=gray!5, inner sep=7pt, line width=0.55pt},
+    arr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.7pt, draw=black!80},
+    farr/.style={-{Stealth[length=2.2mm,width=1.5mm]}, dashed, line width=0.75pt, draw=red!70!black}
+]
+
+% --- Stage 1: Training ---
+\node[model] (model_c) at (3.90, 2.35) {%
+    \textbf{Model $C$} (2.5D U-Net)\\
+    5 ep $L_1$ + 10 ep Lap.\ NLL\\
+    {\scriptsize Outputs $\mu,\, b=\exp(s)$}\\
+    {\scriptsize + 20-pass MC $\sigma_{\mathrm{mc}}^2$}%
+};
+
+\node[model] (model_s) at (3.90, 0.00) {%
+    \textbf{Model $\Swone{}$} (+ $\Swzero{}, \Swthree{}$)\\
+    Init.\ from $C$ ep.\ 15; 8 ep\\
+    {\scriptsize $100\,L_1 + w_{\mathrm{adv}}\,\mathrm{LSGAN}$}\\
+    {\scriptsize ($70\times 70$ PatchGAN)}%
+};
+
+\node[model] (model_seg) at (3.90, -2.25) {%
+    \textbf{Segmenter \SEG{}}\\
+    2.5D acquired FLAIR (20 ep)\\
+    {\scriptsize Masked Dice + BCE}\\
+    {\scriptsize Sel.\ ep.\ 7 (\texttt{val\_mon} Dice)}%
+};
+
+\node[box, text width=2.40cm] (in_train) at (0.0, 1.18) {%
+    \textbf{2.5D T2w Input}\\
+    $[x_{\mathrm{T2}}[z\!\pm\!1, z]]$\\
+    {\scriptsize 338 train}\\
+    {\scriptsize (41,351 sl/ep)}%
+};
+
+% --- Stage 2: Validation Calibration & Freeze ---
+\node[fusion] (img_fuse) at (10.30, 2.35) {%
+    \textbf{Image-Space Fusion}\\
+    $x_F = \mbrain[\mu + g(x_{\Swone}\!-\!\mu)]$\\
+    {\scriptsize Tuned ($\tau^*,\alpha^*$): \Gb{}, \Gmc{}, \Gdis{}, \Global{}}\\
+    {\scriptsize Untuned: \Grand{} (permuted frozen \Gb{})}%
+};
+
+\node[freeze] (g3_freeze) at (10.30, 0.00) {%
+    \textbf{Val Calibration \& Freeze}\\
+    73 \texttt{val} cases $\to R = 0.70$\\
+    {\scriptsize Frozen $t_h,\delta,v_{\min},\tau^*,\alpha^*$, SHA-256}\\
+    {\scriptsize Tag \texttt{g3-freeze} (\texttt{769fb5a})}%
+};
+
+\node[fusion] (dni_box) at (10.30, -2.25) {%
+    \textbf{Parameter Interp.\ (\DNI{})}\\
+    $\theta(\alpha)=(1-\alpha)\theta_C+\alpha\theta_{\Swone}$\\
+    {\scriptsize Grid $\{0.2,\dots,0.8\}\!\to\!\alpha^*=0.7364$}\\
+    {\scriptsize Verified val $R = 0.69907$}%
+};
+
+% --- Stage 3: Locked Test Evaluation ---
+\node[evalbox] (test_eval) at (17.20, 1.30) {%
+    \textbf{Locked Test Evaluation}\\
+    73 held-out \texttt{test} subjects\\
+    {\scriptsize Single-pass export after freeze}\\
+    {\scriptsize Fidelity, $\Shedge$, $\FHvol$, \LMF{}, \LCM{}}\\
+    {\scriptsize Uncertainty AUROC/AUPRC/AUSE}\\
+    {\scriptsize Downstream \SEG{} Dice / \HD{}}%
+};
+
+\node[statsbox] (stats_box) at (17.20, -1.65) {%
+    \textbf{Pre-Registered Inference}\\
+    H1--H3 Holm-adjusted\\
+    {\scriptsize 1-sided paired Wilcoxon +}\\
+    {\scriptsize 10k subject bootstrap CI}\\
+    {\scriptsize Strata \& rule-selected cases}%
+};
+
+% --- Background Stage Containers ---
+\begin{scope}[on background layer]
+    \node[stage, fit=(in_train)(model_c)(model_s)(model_seg),
+          label={[font=\footnotesize\bfseries, yshift=2pt]above:Stage 1: Training (338 \texttt{train} / 20 \texttt{val\_monitor})}] (s1) {};
+    \node[stage, fit=(img_fuse)(g3_freeze)(dni_box),
+          label={[font=\footnotesize\bfseries, yshift=2pt]above:Stage 2: Validation Matching \& Freeze (73 \texttt{val})}] (s2) {};
+    \node[stage, fit=(test_eval)(stats_box),
+          label={[font=\footnotesize\bfseries, yshift=2pt]above:Stage 3: Held-Out Test (73 \texttt{test})}] (s3) {};
+\end{scope}
+
+% --- Stage 1 internal arrows ---
+\draw[arr] (in_train.east) -- ++(0.30,0) |- (model_c.west);
+\draw[arr] (in_train.east) -- ++(0.30,0) |- (model_s.west);
+\draw[arr] (model_c.south) -- node[right=2pt, font=\scriptsize]{$\theta_C$} (model_s.north);
+
+% --- Stage 1 -> Stage 2 arrows (corridor: 5.835 to 7.815 = 1.98 cm) ---
+\coordinate (r1c) at ($(model_c.east) + (0.58, 0)$);
+\coordinate (r1s) at ($(model_s.east) + (1.02, 0)$);
+\draw[arr] (model_c.east) -- (r1c) |- ([yshift=0.22cm]img_fuse.west);
+\draw[arr] (r1c) |- ([yshift=0.18cm]dni_box.west);
+\draw[arr] (model_s.east) -- (r1s) |- ([yshift=-0.22cm]img_fuse.west);
+\draw[arr] (r1s) |- ([yshift=-0.18cm]dni_box.west);
+
+% --- Stage 2 internal calibration arrows (zero crossings) ---
+\draw[farr] (g3_freeze.north) -- node[right=2pt, font=\scriptsize, text=red!70!black]{$\tau^*,\,\alpha^*$ (excl.\ \Grand{})} (img_fuse.south);
+\draw[farr] (g3_freeze.south) -- node[right=2pt, font=\scriptsize, text=red!70!black]{$\alpha^*$} (dni_box.north);
+
+% --- Stage 2 -> Stage 3 arrows (corridor: 12.785 to 15.165 = 2.38 cm) ---
+\draw[arr]  (img_fuse.east)  -- ++(0.48,0) |- ([yshift=0.60cm]test_eval.west);
+\draw[farr] (g3_freeze.east) -- ++(0.80,0) |- ([yshift=0.15cm]test_eval.west);
+\draw[arr]  (dni_box.east)   -- ++(1.12,0) |- ([yshift=-0.30cm]test_eval.west);
+
+% --- SEG -> Stage 3 routed cleanly below Stage 1 and Stage 2 containers ---
+\coordinate (seg_bus_y) at ($(s2.south) + (0, -0.48)$);
+\coordinate (seg_riser_x) at ($(dni_box.east) + (1.44, 0)$);
+\draw[arr] (model_seg.south) -- (model_seg.south |- seg_bus_y)
+    -- node[below=1pt, font=\scriptsize]{frozen \SEG{} weights} (seg_riser_x |- seg_bus_y)
+    |- ([yshift=-0.75cm]test_eval.west);
+
+% --- Stage 3 internal arrow ---
+\draw[arr] (test_eval.south) -- (stats_box.north);
+
+\end{tikzpicture}%
+}
+\caption{Three-stage T2w-to-FLAIR synthesis, sharpness-matched fusion, and pre-registered evaluation pipeline (\texttt{g4} / \texttt{0ca1dde}). Stage~1 trains conservative regression (\ModelC{}), conditional PatchGAN fine-tuning ($\Swone{}$ and ablations), and an independent acquired-FLAIR segmenter (\SEG{}) on $338$ training subjects ($20$-subject \texttt{val\_monitor}). Stage~2 calibrates \Gb{}, \Gmc{}, \Gdis{}, \Global{}, and \DNI{} exclusively on the $73$ validation subjects to match lesion-edge sharpness retention ($R = 0.70$) and locks thresholds, parameters, and checkpoint hashes at \texttt{g3-freeze}; \Grand{} reuses the frozen \Gb{} gate map after within-brain spatial permutation without separate parameter selection. Stage~3 runs a single locked evaluation on $73$ held-out test subjects.}
+\label{fig:pipeline}
+\end{figure*}

@@ -1,0 +1,35 @@
+% =============================================================================
+% Table I: Formal Training Objectives, Checkpoint Selection, and Throughput
+% Fixed overflow: compact Model column (run IDs in footnote), \footnotesize,
+% and full-width tabular* aligned flush with IEEEtran \textwidth.
+% Source provenance (`g4` / `0ca1dde`):
+%   - configs/p3_production.json, configs/eval_frozen.yaml
+%   - results/val/a_delivery/verification_A.json, logs/p0_l4_throughput.json
+% =============================================================================
+\begin{table*}[t]
+\centering
+\caption{Executed formal training objectives, optimization schedules, checkpoint selection, and median Tesla~T4 throughput (base seed~$42$, batch size~$16$, $338$ training subjects / $41{,}351$ eligible axial slices per epoch; FP16 AMP with FP32 loss). Parenthesized selection metrics are on the 20-subject monitoring subset.}
+\label{tab:training_setup}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllcccl@{}}
+\toprule
+Model & Objective & Optimizer (LR, sched.) & Ep. & Selected checkpoint & Sl/s & 73-case validation / notes \\
+\midrule
+$C$ & 5 ep $L_1$, 10 ep Lap.\ NLL & AdamW ($2\!\times\!10^{-4}$, cos.) & 15 & Ep.\ 15 (MAE 0.08118) & 47.77 & MAE 0.08335; 20-pass MC \\
+$\Swone{}$ & $100\,L_1 + 1\,\mathrm{LSGAN}$ & Adam$^{\ast}$ ($10^{-4}$/$2\!\times\!10^{-4}$, const.) & 8 & Ep.\ 8 (fixed) & 39.20 & MAE 0.08119; init.\ $C$ ep.\ 15 \\
+$\Swthree{}$ & $100\,L_1 + 3\,\mathrm{LSGAN}$ & Adam$^{\ast}$ ($10^{-4}$/$2\!\times\!10^{-4}$, const.) & 8 & Ep.\ 8 (fixed) & 37.78 & MAE 0.08165; init.\ $C$ ep.\ 15 \\
+$\Swzero{}$ & $100\,L_1 + 0.3\,\mathrm{LSGAN}$ & Adam$^{\ast}$ ($10^{-4}$/$2\!\times\!10^{-4}$, const.) & 8 & Ep.\ 8 (fixed) & 37.84 & MAE 0.07961; init.\ $C$ ep.\ 15 \\
+\SEG{} & Brain-masked Dice + BCE & AdamW ($2\!\times\!10^{-4}$, cos.) & 20 & Ep.\ 7 (Dice 0.88416) & 46.41 & Acquired FLAIR Dice 0.87555 \\
+\midrule
+\DNI{} & $\theta(\alpha)=(1-\alpha)\theta_C+\alpha\theta_{\Swone}$ & Inference only (CPU FP32) & --- & $\alpha^* = 0.7364104020$ & --- & Measured val $R = 0.69907$ \\
+\bottomrule
+\end{tabular*}
+\vspace{2pt}
+\begin{minipage}{\textwidth}
+\scriptsize
+Run IDs (tag \texttt{g4} / \texttt{0ca1dde}): \texttt{C\_t2\_s42}, \texttt{S\_t2\_w1\_s42}, \texttt{S\_t2\_w3\_s42}, \texttt{S\_t2\_w0.3\_s42}, \texttt{SEG\_flair\_s42}, and \texttt{DNI\_t2\_w1\_a0.7364104020} (calibrated from grid $\alpha \in \{0.2, 0.4, 0.6, 0.8\}$ plus endpoints).
+Exact parameter counts: 2-channel synthesis U-Net $= 7{,}763{,}074$; 1-channel \SEG{} U-Net $= 7{,}763{,}041$; conditional $70 \times 70$ PatchGAN discriminator $= 2{,}766{,}657$.
+$^{\ast}$Adam with $\beta = (0.5, 0.999)$; generator/discriminator learning rates listed as $G$/$D$. Monitoring subset is \texttt{val\_monitor} ($n = 20$).
+\end{minipage}
+\end{table*}

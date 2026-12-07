@@ -1,0 +1,118 @@
+% =============================================================================
+% Section 3: Methods (Member A -- Task A5.2; 10-page IEEE TMI layout)
+% Preserves every equation, exact parameter count, and frozen working point.
+% Code & config provenance (git tag `g4`, commit 0ca1dde):
+%   - src/data/dataset.py, src/models/unet.py, src/models/patchgan.py
+%   - src/train/p2_pilot.py, src/train/p3_production.py, src/train/segmentation.py
+%   - src/infer/mc_dropout.py, src/infer/dni.py, src/infer/export_preds.py,
+%     src/infer/seg_infer.py, src/fusion/fuse.py
+%   - configs/p3_production.json, configs/eval_frozen.yaml, docs/decisions/G2.md
+% =============================================================================
+
+Figure~\ref{fig:pipeline} summarizes the three-stage workflow: model training, validation-only calibration and freeze (\texttt{g3-freeze}), and locked single-pass test evaluation.
+All synthesis and segmentation models share one 2.5D U-Net backbone so architectural factors remain fixed across regression, adversarial fine-tuning, parameter interpolation, and spatial gating.
+
+\input{figures/method_pipeline}
+
+\subsection{Problem Formulation and 2.5D Slice Representation}
+\label{sec:methods_formulation}
+Preprocessed volumes (Section~\ref{sec:data}, \texttt{proc\_v1}) are RAS-aligned in axial-first shape $(Z,H,W)=(155,240,240)$ ($1\,\mathrm{mm}^3$ isotropic), paired with binary brain mask $\mbrain \in \{0,1\}^{Z\times H\times W}$ (indicator of $B$ in Section~\ref{sec:evaluation}) and normalized T2w/FLAIR intensities in $[0,1]$.
+Because $\mbrain$ combines nonzero paired FLAIR, T1w, and T2w supports, synthesis operates strictly within this retrospective support (scope in Section~\ref{sec:discussion}).
+For axial slice $z \in \{0,\dots,Z-1\}$, the 2.5D input stacks three consecutive T2w planes with boundary replication ($z^-=\max(z-1,0)$, $z^+=\min(z+1,Z-1)$):
+\begin{equation}
+\label{eq:input_25d}
+\mathbf{u}_z = \big[x_{\mathrm{T2}}[z^-],\; x_{\mathrm{T2}}[z],\; x_{\mathrm{T2}}[z^+]\big] \in \R^{3 \times 240 \times 240},
+\end{equation}
+predicting central acquired FLAIR slice $x_z = x_{\mathrm{FLAIR}}[z]$.
+Training samples axial slices with $\ge 5\%$ brain coverage ($\ge 2{,}880$ pixels); monitoring, export, and evaluation cover all $Z=155$ slices.
+
+\subsection{Shared 2D U-Net Backbone}
+\label{sec:methods_unet}
+% Source: src/models/unet.py; exact params verified in logs/p0_l4_throughput.json (7,763,074)
+All generators (\ModelC{}, $\Swone{}$, $\Swzero{}$, $\Swthree{}$) and \SEG{} share a 2D U-Net~\cite{ronneberger2015unet} with channel widths $(32,64,128,256,512)$.
+Each block applies two bias-free $3\times 3$ convolutions (padding~$1$), Group Normalization~\cite{wu2018groupnorm} ($8$ groups, eliminating batch-statistics dependence and train/MC-dropout mismatch), and SiLU activation~\cite{elfwing2018silu}.
+Four $2\times 2$ max-pooling stages reach a $15\times 15$ bottleneck without padding; four symmetric $2\times 2$ transposed-convolution decoder stages concatenate skip features and end with dropout ($p=0.1$).
+A final $1\times 1$ convolution outputs $C_{\mathrm{out}}=2$ synthesis channels ($7{,}763{,}074$ parameters) or $C_{\mathrm{out}}=1$ logit for \SEG{} ($7{,}763{,}041$ parameters).
+
+\subsection{Model~$C$: Conservative Heteroscedastic Regression}
+\label{sec:methods_model_c}
+% Source: src/train/p2_pilot.py lines 76-82, configs/p3_production.json, docs/decisions/G2.md
+\ModelC{} ($f_{\theta_C}: \R^{3\times 240\times 240} \to \R^{2\times 240\times 240}$) outputs FLAIR mean $\mu$ (channel~0) and raw log-scale $\hat{s}$ (channel~1).
+Following heteroscedastic aleatoric uncertainty modeling~\cite{kendall2017uncertainties} under a Laplacian likelihood $p(x_i\mid \mu_i, b_i)=(2b_i)^{-1}\exp(-|x_i-\mu_i|/b_i)$, we clamp log-scale:
+\begin{equation}
+\label{eq:laplace_scale}
+s_i = \mathrm{clip}(\hat{s}_i,\, -7,\, 2), \qquad b_i = \exp(s_i) \in [e^{-7},\, e^{2}].
+\end{equation}
+Training spans $15$ epochs with FP32 losses strictly inside $m_i=\mbrain(i)$: epochs 1--5 minimize brain-masked $L_1$ warm-up $\mathcal{L}_{L1}(\mu, x; m) = \sum_{i} m_i|\mu_i - x_i| / \max(\sum_{i} m_i, 1)$, and epochs 6--15 minimize brain-masked Laplacian NLL (omitting $\log 2$):
+\begin{equation}
+\label{eq:laplace_nll}
+\mathcal{L}_{\mathrm{NLL}}(\mu, s, x; m) = \frac{\sum_{i} m_i\,\big(|x_i - \mu_i|\exp(-s_i) + s_i\big)}{\max\!\big(\sum_{i} m_i,\, 1\big)}.
+\end{equation}
+The 5-epoch $L_1$ warm-up prevents variance-inflation collapse~\cite{seitzer2022betanll}; in the 40/10-subject pilot gate (C4), \ModelC{} achieved a validation brain MAE ratio of $0.95375$ versus an $L_1$-only baseline ($< 1.05$ degradation bound).
+
+\subsection{Model~$S$: Conditional PatchGAN Adversarial Fine-Tuning}
+\label{sec:methods_model_s}
+% Source: src/models/patchgan.py, src/train/p2_pilot.py lines 86-100, 208-217
+To keep parameter spaces aligned with \ModelC{} for weight interpolation, each sharp generator $S_{w_{\mathrm{adv}}}$ initializes from \ModelC{}'s selected checkpoint $\theta_C$ and fine-tunes for $8$ epochs with a conditional $70\times 70$ PatchGAN discriminator $D_\phi$~\cite{isola2017pix2pix} ($2{,}766{,}657$ parameters).
+Both generator output channels remain intact while channel~0 ($\hat{x}_S$) is masked ($\tilde{x}_S = \hat{x}_S \odot \mbrain$) before discrimination.
+$D_\phi$ maps 4-channel $[\mathbf{u}_z, x]$ or $[\mathbf{u}_z, \tilde{x}_S]$ through five $4\times 4$ convolutions (padding~$1$): ($4\!\to\!64$, stride~$2$, LeakyReLU~$0.2$); three bias-free conv $\to$ affine Instance Normalization~\cite{ulyanov2016instancenorm} $\to$ LeakyReLU~$0.2$ blocks at widths/strides ($64\!\to\!128$, $2$), ($128\!\to\!256$, $2$), ($256\!\to\!512$, $1$); and ($512\!\to\!1$, $1$) yielding a $28\times 28$ score map.
+
+Using FP32 Least Squares GAN (LSGAN) losses~\cite{mao2017lsgan} with stop-gradient $\mathrm{sg}(\cdot)$ and $\lambda_{L1}=100$:
+\begin{align}
+\label{eq:lsgan_d}
+\mathcal{L}_D(\phi) &= \tfrac{1}{2}\,\mathbb{E}\!\left[(D_\phi(\mathbf{u}_z, x) - 1)^2\right] \nonumber \\
+&\quad + \tfrac{1}{2}\,\mathbb{E}\!\left[D_\phi(\mathbf{u}_z, \mathrm{sg}(\tilde{x}_S))^2\right], \\
+\label{eq:lsgan_g}
+\mathcal{L}_{G,\mathrm{adv}}(\theta_S) &= \mathbb{E}\!\left[(D_\phi(\mathbf{u}_z, \tilde{x}_S) - 1)^2\right], \\
+\label{eq:model_s_total}
+\mathcal{L}_S(\theta_S) &= \lambda_{L1}\,\mathcal{L}_{L1}(\hat{x}_S, x; m) + w_{\mathrm{adv}}\,\mathcal{L}_{G,\mathrm{adv}}(\theta_S).
+\end{align}
+We evaluate $w_{\mathrm{adv}}=1$ ($\Swone{}$) plus ablations $w_{\mathrm{adv}}=0.3$ ($\Swzero{}$) and $3$ ($\Swthree{}$), always taking final epoch~$8$ without post-hoc selection; H1 is therefore scoped to this joint 8-epoch $L_1+\mathrm{LSGAN}$ protocol.
+
+\subsection{Auxiliary Epistemic Uncertainty via Monte Carlo Dropout}
+\label{sec:methods_mc_dropout}
+% Source: src/infer/mc_dropout.py, src/infer/export_preds.py lines 112-121
+After deterministic inference of $\mu$ and $b$, epistemic variance for \Gmc{} is computed via Monte Carlo dropout~\cite{gal2016dropout}: enabling only the four decoder dropout layers ($p=0.1$) for $T=20$ stochastic passes of channel~0 ($\mu^{(t)}$ in FP32, mean $\bar{\mu}(v) = \frac{1}{T}\sum_{t=1}^{T}\mu^{(t)}(v)$) and accumulating per-voxel population variance online via Welford's algorithm~\cite{welford1962variance}:
+\begin{equation}
+\label{eq:mc_var}
+\sigma_{\mathrm{mc}}^2(v) = \max\!\left(0,\,\frac{1}{T}\sum_{t=1}^{T}\big(\mu^{(t)}(v) - \bar{\mu}(v)\big)^2\right), \quad T = 20.
+\end{equation}
+All exported predictions are multiplied by $\mbrain$ before storage.
+
+\subsection{Uncertainty-Gated Fusion, Global Blending, and DNI}
+\label{sec:methods_fusion}
+% Source: src/fusion/fuse.py, src/infer/dni.py, configs/eval_frozen.yaml
+Given \ModelC{} mean $\mu$ and $\Swone{}$ prediction $x_{\Swone}$, image-space fusion applies FP32 convex blending within $\mbrain$:
+\begin{equation}
+\label{eq:fusion}
+x_F(v) = \mbrain(v)\,\Big[\mu(v) + g(v)\,\big(x_{\Swone}(v) - \mu(v)\big)\Big].
+\end{equation}
+The gate $g(v)\in[0,1]$ gives more weight to $x_{\Swone}$ near one and to $\mu$ near zero.
+We compare six strategies sharing identical endpoints:
+(1)~\textbf{\Gb{} (primary):} $g(v)=\exp(-u(v)/\tau)$ with $u=b$;
+(2)~\textbf{\Gmc{}:} $u=\sqrt{\sigma_{\mathrm{mc}}^2}$;
+(3)~\textbf{\Gdis{}:} $u=|x_{\Swone}-\mu|$;
+(4)~\textbf{\Grand{} (control):} reuses the frozen \Gb{} gate map at $\tau^*$ with random per-subject in-brain permutation (seed~$0$), preserving marginal gate distribution without spatial alignment or separate tuning;
+(5)~\textbf{\Global{}:} spatially constant $g(v)\equiv\alpha\in[0,1]$~\cite{wang2018esrgan}; and
+(6)~\textbf{\DNI{}~\cite{wang2018esrgan,wang2019dni}:} linear parameter interpolation across all floating-point tensors,
+\begin{equation}
+\label{eq:dni}
+\theta(\alpha) = (1 - \alpha)\,\theta_C + \alpha\,\theta_{\Swone}, \qquad \alpha \in [0, 1],
+\end{equation}
+with deterministic forward inference (channel~0, masked by $\mbrain$).
+Using Section~\ref{sec:evaluation}'s validation-only matching ($R=0.70$), frozen parameters at \texttt{g3-freeze} were $\tau^*_{\Gb}=0.447430830$, $\tau^*_{\Gmc}=0.102869828$, $\tau^*_{\Gdis}=0.493675460$, $\alpha^*_{\Global}=0.787683933$ (validation $R=0.70000$), and $\alpha^*_{\DNI}=0.7364104020$ (verified validation $R=0.69907$).
+
+\subsection{Downstream Whole-Lesion Segmenter (\SEG{})}
+\label{sec:methods_seg}
+% Source: src/train/segmentation.py, src/infer/seg_infer.py
+To evaluate downstream utility without synthetic-artifact leakage, \SEG{} ($C_{\mathrm{out}}=1$) trained exclusively on acquired FLAIR slices from the 338 training subjects to predict binary whole-lesion foreground $y=\mathbb{I}[\mathrm{label}>0]$.
+With logits $\ell$, masked target $\tilde{y}_i=m_i y_i$, and probabilities $p_i=m_i\sigma(\ell_i)$, \SEG{} minimizes FP32 masked soft Dice~\cite{milletari2016vnet} plus BCE:
+\begin{equation}
+\label{eq:seg_loss}
+\begin{aligned}
+\mathcal{L}_{\mathrm{SEG}}(\ell, y; m)
+&= 1 - \frac{2\sum_{i} p_i \tilde{y}_i + 1}{\sum_{i} p_i + \sum_{i} \tilde{y}_i + 1} \\
+&\quad + \frac{\sum_{i} m_i\,\mathrm{BCE}(\ell_i, \tilde{y}_i)}{\max\!\big(\sum_{i} m_i,\, 1\big)}.
+\end{aligned}
+\end{equation}
+At inference, \SEG{} processes all 155 slices of acquired and synthesized volumes identically, thresholding $\ell_i\ge 0$ inside $\mbrain$ for Dice and \HD{}.

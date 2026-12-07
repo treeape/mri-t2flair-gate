@@ -83,6 +83,19 @@ sh scripts/reproduce_eval.sh --test-figures --delivery tmp/p4_received --out tmp
 
 独立复算指定病例时，给 `--test` 增加 `--cases` 及病例 ID。正式统计需要 73 例完整逐例表。分割也可使用支持 CUDA 的 PyTorch，先用 `--test-masks export --device cuda --ckpt path/to/SEG_flair_s42/best.pt` 导出，再用 `--test-masks measure --out tmp/p4_repro/segmentation_per_case.csv` 评分。两步都要传入同一 `--delivery tmp/p4_received --masks tmp/p4_masks`。GPU 推理使用 FP32 并关闭 TF32。
 
+## P5 定稿与复现（G5）
+
+检出 `g5` 可查看 [双方确认的定稿与复现登记](handoff/20261207_A_to_B_G5.md)。PDF、Overleaf 源码包和校验清单在 [paper/delivery/](paper/delivery/)。编辑 LaTeX 时，从 `paper/main.tex` 使用 XeLaTeX 和 BibTeX 编译。
+
+校验原交付文件并按 `g4` 检查两张论文结果表。
+
+```bash
+(cd paper/delivery && shasum -a 256 -c SHA256SUMS.txt)
+python3 scripts/generate_paper_tables.py --check
+```
+
+用现有预测从干净检出复算时，使用 `g4`（`0ca1dde`），按 [B 的实测环境和命令](handoff/20261207_B_to_A_G5_review.md#干净环境与实际复算命令)运行。复算输出写入新的目录。三例推理的对照和门槛见 [A 的三例记录](results/test/a_delivery/P4_three_case_reproducibility.json)。
+
 ## 成员间文件交接
 
 A 和 B 通过夸克网盘交接数据归档、预测包等大文件。交接文档、SHA-256 校验文件和小型日志直接通过微信发送。收到归档后，先按随附的 SHA-256 核对，再解压使用。

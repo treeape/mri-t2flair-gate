@@ -1,0 +1,42 @@
+% =============================================================================
+% Section 2: Related Work (Member A -- Task A5.4; tightened for 10-page TMI)
+% Literature search coverage: verified through 2026-12-07.
+% All 23 section citations preserved verbatim.
+% =============================================================================
+
+We situate our study across four literature lines (surveyed through December~2026): cross-modality MRI synthesis, hallucinations under perception--distortion trade-offs, controllable interpolation and spatial modulation, and uncertainty quantification for medical synthesis.
+
+\subsection{Cross-Modality Brain MRI Synthesis}
+\label{sec:rw_synthesis}
+Deep cross-modality MRI synthesis spans encoder--decoder CNNs, conditional GANs, and diffusion models~\cite{dayarathna2024review}.
+Building on pix2pix ($L_1$ plus conditional PatchGAN)~\cite{isola2017pix2pix}, Dar~\emph{et~al.}~\cite{dar2019pgan} applied paired and cycle-consistent cGANs to multi-contrast brain MRI, improving sharpness over pixel-wise regression.
+Yu~\emph{et~al.}~\cite{yu2019eagans} introduced edge-aware GANs (Ea-GANs) with gradient-map constraints for BraTS translation~\cite{menze2015brats}, and adversarial diffusion models such as SynDiff~\cite{ozbey2023syndiff} further raised perceptual fidelity at higher sampling cost.
+As noted by Dayarathna~\emph{et~al.}~\cite{dayarathna2024review}, however, most evaluations still emphasize global similarity (PSNR, SSIM, MAE) rather than decoupling extra-lesional artifacts from intra-lesional contrast loss at controlled sharpness operating points.
+
+\subsection{Perception--Distortion Trade-Off and Hallucinations}
+\label{sec:rw_hallucinations}
+Blau and Michaeli~\cite{blau2018perception} proved that minimizing distortion ($L_1$/$L_2$) fundamentally trades off against perceptual distribution matching.
+In medical imaging, Cohen~\emph{et~al.}~\cite{cohen2018hallucinate} showed that distribution-matching losses can hallucinate or erase tumors when domain priors override subject anatomy.
+Bhadra~\emph{et~al.}~\cite{bhadra2021hallucinations} formalized tomographic hallucinations via measurement- and null-space decomposition, and Tivnan~\emph{et~al.}~\cite{tivnan2024hallucination} proposed the distribution-level Hallucination Index based on Hellinger distance.
+Our study complements these distributional and inverse-problem frameworks with an \emph{operational, lesion-level 3D evaluation} for paired T2w-to-FLAIR synthesis that separates extra-lesional FH from intra-lesional high-signal omission (\LMF{}, \LCM{}) and downstream segmentation.
+
+\subsection{Controllable Trade-Offs: Interpolation and Spatial Control}
+\label{sec:rw_control}
+Several methods traverse the perception--distortion frontier without retraining per operating point.
+In super-resolution, ESRGAN~\cite{wang2018esrgan} and Deep Network Interpolation (\DNI{})~\cite{wang2019dni} linearly interpolate parameters $\theta(\alpha)=(1-\alpha)\theta_A+\alpha\theta_B$ between correlated regression and GAN networks, reporting smoother transitions than pixel blending.
+For spatially varying control, FxSR~\cite{park2022fxsr} trains a conditional network with spatial feature transformation layers driven by an input control map, and SROOE~\cite{park2023srooe} adds a companion predictor estimating a spatially optimal objective map.
+
+Our study differs in three respects.
+First, rather than training a specialized conditional-objective architecture (FxSR) or auxiliary predictor (SROOE), we apply \emph{post-hoc voxel-wise image-space gating} between two standard 2.5D U-Net endpoints (\ModelC{}, $\Swone{}$) using predictive uncertainty.
+Second, rather than unconstrained trade-off curves, we match \Gb{}, \Gmc{}, \Gdis{}, \Global{}, and \DNI{} to the \emph{same} validation-calibrated sharpness retention ($R=0.70$) and freeze all settings prior to testing.
+Third, we add an untuned spatially permuted control (\Grand{}) preserving each subject's exact marginal gate distribution while destroying spatial alignment, isolating spatial targeting from global attenuation.
+
+\subsection{Uncertainty Quantification in Medical Synthesis}
+\label{sec:rw_uncertainty}
+Predictive uncertainty separates into epistemic uncertainty, approximated via Monte Carlo (MC) dropout~\cite{gal2016dropout}, and data-dependent aleatoric uncertainty, estimated via heteroscedastic likelihood scales~\cite{kendall2017uncertainties}.
+Medical uncertainty maps have been studied in MRI reconstruction~\cite{edupuganti2021uq,saksena2026pathology} and brain tumor segmentation~\cite{jungo2019reliability}, often evaluated with sparsification error (AUSE)~\cite{ilg2018flow}.
+Yet critical evaluations document subject-level miscalibration~\cite{jungo2019reliability}, variance-inflation instability during heteroscedastic NLL training~\cite{seitzer2022betanll}, and difficulty flagging localized pathological errors in MRI reconstruction~\cite{saksena2026pathology}.
+
+In cross-modality medical translation, UP-GAN~\cite{upadhyay2021upgan} uses predicted aleatoric uncertainty as training-time attention weights to focus progressive adversarial refinement on ambiguous pixels, while Liu~\emph{et~al.}~\cite{liu2025evidential} employ evidential regression with distribution calibration.
+In contrast to UP-GAN's training-time refinement of uncertain regions, our post-hoc gate is explicitly conservative: retreating toward the regression mean $\mu$ where uncertainty is high.
+By jointly evaluating voxel-wise error localization (H3), sharpness-matched fusion (H2), and rule-selected confident-error failures, we directly test whether standard Laplace scale $b$ and MC-Dropout variance offer sufficient spatial discrimination to beat uniform blending in T2w-to-FLAIR synthesis.

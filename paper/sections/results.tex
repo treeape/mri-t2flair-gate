@@ -1,3 +1,12 @@
+% =============================================================================
+% Section 5: Results (Base: Member B `1ed4f16`, expanded with g4 descriptive
+%            closing paragraphs; DNI lowest mean LMF restricted to Table II)
+% Every number traced directly to `g4` (`0ca1dde`):
+%   - results/test/summary.csv, primary_endpoints.csv, primary_endpoints.md
+%   - results/test/primary_differences_per_case.csv
+%   - results/test/uncertainty_summary.csv, stratified_summary.csv
+%   - results/test/failure_cases.md, test_report.md
+% =============================================================================
 \section{Results}
 \label{sec:results}
 
@@ -6,10 +15,13 @@ Tables~\ref{tab:main-results} and \ref{tab:primary-endpoints} summarize
 the held-out evaluation and the three primary comparisons, respectively.
 All three analyses included 73 paired subjects.
 
+\input{tables/main_results}
+\input{tables/primary_endpoints}
+
 % g4 (0ca1dde): summary.csv, C and S_w1: Sh_edge, FH_vol (mean);
 % primary_endpoints.csv, H1: mean_difference, ci_low, ci_high, p_holm, decision.
 \paragraph{H1. Sharpness and false hyperintensity after fine-tuning}
-Following fine-tuning with the combined L1 and adversarial loss,
+Following fine-tuning with the combined \(L_1\) and adversarial loss,
 \(S_{w1}\) had a mean lesion-edge sharpness ratio of 0.84154, compared
 with 0.71183 for \(C\). Its mean ratio was closer to 1. Mean FH volume increased from
 \(94.55~\mathrm{mm}^3\) with \(C\) to \(743.29~\mathrm{mm}^3\) with
@@ -18,12 +30,13 @@ with 0.71183 for \(C\). Its mean ratio was closer to 1. Mean FH volume increased
 \(p=3.4681\times10^{-12}\)). Both prespecified conditions for H1 were met.
 
 % g4 (0ca1dde): summary.csv, G-b, Global, S_w1, DNI: FH_vol and Sh_edge (mean);
-% primary_endpoints.csv H2; primary_differences_per_case.csv H2, including zero pairs;
+% primary_endpoints.csv H2; primary_differences_per_case.csv H2 (42 lower, 12 tied, 19 higher);
 % test_report.md for descriptive test R at the frozen validation parameters.
 \paragraph{H2. Gated and global fusion at the validation-selected settings}
 Mean FH volume was \(322.23~\mathrm{mm}^3\) for G-b and
 \(326.59~\mathrm{mm}^3\) for Global. The prespecified directional
-signed-rank comparison favored G-b (Holm-adjusted \(p=0.023107\)).
+signed-rank comparison favored G-b (Holm-adjusted \(p=0.023107\);
+lower FH for G-b in 42 subjects, tied in 12, and higher in 19).
 The mean paired difference, G-b minus Global, was
 \(-4.36~\mathrm{mm}^3\) (95\% bootstrap CI
 \([-25.95,\,17.23]~\mathrm{mm}^3\)). The interval includes zero,
@@ -34,26 +47,94 @@ The two criteria supported H2. At the frozen settings, the observed
 test-set \(R\) was 0.71095 for G-b, 0.70526 for Global, and 0.67378 for
 DNI (Fig.~\ref{fig:sharpness-fh}).
 
-% g4 (0ca1dde): uncertainty_summary.csv AUROC, target abs_error_gt_0.10, signals b and |grad mu|;
-% primary_endpoints.csv H3 paired effect and p_holm; primary_endpoints.md absolute b CI.
+\input{figures/results_figures}
+
+% g4 (0ca1dde): uncertainty_summary.csv (AUROC, AUPRC, AUSE for abs_error_gt_0.10
+% and S_w1_FH); primary_endpoints.csv H3; primary_endpoints.md absolute b CI.
 \paragraph{H3. Localization of large synthesis errors}
-The subject-mean AUROC of \(b\) was 0.66732 (95\% bootstrap CI
-\([0.63574,\,0.69751]\)), and that of the gradient baseline was 0.63979.
+For the primary target \(\lvert x_{S_{w1}} - x\rvert > 0.10\),
+the subject-mean AUROC of \(b\) was 0.66732 (95\% bootstrap CI
+\([0.63574,\,0.69751]\)), and that of the gradient baseline
+\(\lVert\nabla\mu\rVert\) was 0.63979.
 The mean paired AUROC difference was 0.02753 (95\% bootstrap CI
 \([0.01950,\,0.03538]\), Holm-adjusted \(p=6.6142\times10^{-8}\)).
 The comparison with the gradient baseline met the directional
-criterion. The mean and lower interval bound fell below 0.80 and 0.70,
-respectively, yielding partial support for H3.
+criterion, whereas the mean and lower interval bound fell below 0.80
+and 0.70, respectively, yielding partial support for H3.
+Descriptively on the same target, \(b\) achieved higher AUPRC
+(0.46581 vs.\ 0.42752 for \(\lVert\nabla\mu\rVert\)) and lower
+AUSE (0.38382 vs.\ 0.42310), while \(\sqrt{\sigma_{\mathrm{mc}}^2}\)
+(AUROC 0.53438, AUPRC 0.34299, AUSE 0.54036) and \(\lvert x_{S_{w1}} - \mu\rvert\)
+(0.59257, 0.41259, 0.48163) ranked general large errors less accurately.
+On the separate \(S_{w1}\) FH-voxel target (\(n=66\) subjects with positive
+FH voxels), all three uncertainty signals exceeded the gradient baseline
+descriptively (AUROC 0.86331 for \(b\), 0.87893 for \(\sqrt{\sigma_{\mathrm{mc}}^2}\),
+and 0.92763 for \(\lvert x_{S_{w1}} - \mu\rvert\) vs.\ 0.73709 for
+\(\lVert\nabla\mu\rVert\)), though AUPRC remained low (0.00761, 0.00489,
+0.04043, and 0.00101) under extreme voxel class imbalance.
 
 % g4 (0ca1dde): summary.csv: FH_vol, LMF, Dice (mean); HD95_mm (median);
 % segmentation_per_case.csv; all values are descriptive.
 \paragraph{Lesion signal retention and downstream segmentation}
 Mean LMF was 0.42123 for G-b, 0.40183 for \(S_{w1}\), and 0.41803
-for Global. Mean Dice was 0.83012, 0.83247, and 0.83115, respectively.
-Acquired FLAIR yielded a mean Dice of 0.86980. The lower mean FH volume
-of G-b relative to \(S_{w1}\) coincided with a higher mean LMF and a
-slightly lower mean Dice in this cohort.
+for Global. Mean Dice was 0.83012, 0.83247, and 0.83115, respectively,
+with median HD95 of 6.083, 6.000, and 6.000\,mm (Table~\ref{tab:main-results}).
+Acquired FLAIR yielded a mean Dice of 0.86980 and median HD95 of 5.196\,mm.
+The lower mean FH volume of G-b relative to \(S_{w1}\) coincided with a
+higher mean LMF and a slightly lower mean Dice in this cohort.
 
-\input{tables/main_results}
-\input{tables/primary_endpoints}
-\input{figures/results_figures}
+\subsection{Alternative Gates, Ablations, and Parameter Interpolation}
+\label{sec:results_ablations}
+% g4 (0ca1dde): results/test/summary.csv (all comparisons descriptive).
+% Note: Formal matched DNI LMF = 0.38934 (lowest among Table II methods);
+% descriptive grid point DNI-0.8 LMF = 0.38854.
+All comparisons outside H1--H3 are descriptive (Table~\ref{tab:main-results}
+and Fig.~\ref{fig:sharpness-fh}).
+At validation-matched sharpness, G-mc (FH \(243.97~\mathrm{mm}^3\),
+\(\mathrm{Sh}_{\mathrm{edge}}=0.80161\), LMF 0.42433, Dice 0.83028) and
+G-dis (\(280.63~\mathrm{mm}^3\), 0.80216, 0.42299, 0.82376) yielded lower
+mean FH than G-b (\(322.23~\mathrm{mm}^3\)) and Global (\(326.59~\mathrm{mm}^3\)),
+whereas spatially permuting the frozen G-b gate (G-rand) increased mean FH
+to \(422.78~\mathrm{mm}^3\) (\(\mathrm{Sh}_{\mathrm{edge}}=0.81770\)).
+Weight-space interpolation (formal DNI at \(\alpha^* = 0.7364104020\))
+retained higher mean FH (\(537.78~\mathrm{mm}^3\)) at slightly lower
+sharpness (0.79922), while recording the lowest mean LMF among the methods
+listed in Table~\ref{tab:main-results} (0.38934, Dice 0.82577; the
+descriptive grid point DNI-0.8 reached 0.38854).
+In the 2-mm brain rim (\(\mathrm{FH}_{\mathrm{vol,rim}}\)), mean volume
+likewise fell from \(541.96~\mathrm{mm}^3\) (\(S_{w1}\)) to 140.10 (G-b),
+177.37 (G-mc), 74.15 (G-dis), 218.10 (Global), and \(212.95~\mathrm{mm}^3\)
+(DNI; \(2.33~\mathrm{mm}^3\) for \(C\)).
+Across adversarial-weight ablations, mean \(\mathrm{Sh}_{\mathrm{edge}}\)
+rose monotonically with \(w_{\mathrm{adv}}\) (0.74486 for \(S_{w0.3}\),
+0.84154 for \(S_{w1}\), 0.85776 for \(S_{w3}\)), while mean FH peaked at
+\(S_{w1}\) (\(743.29\) vs.\ \(648.10\) for \(S_{w3}\) and
+\(248.90~\mathrm{mm}^3\) for \(S_{w0.3}\)).
+
+\subsection{Lesion-Volume Strata and Rule-Selected Case Analysis}
+\label{sec:results_strata_failures}
+% g4 (0ca1dde): results/test/stratified_summary.csv, results/test/failure_cases.md
+Validation lesion-volume cutpoints (78.274 and 131.589\,mL) partitioned the
+test set into 36 small-, 19 middle-, and 18 large-lesion subjects.
+Descriptively, G-b minus Global mean FH was \(-5.22~\mathrm{mm}^3\)
+(\(411.64\) vs.\ \(416.86~\mathrm{mm}^3\)), \(+9.16~\mathrm{mm}^3\)
+(\(186.32\) vs.\ \(177.16~\mathrm{mm}^3\)), and \(-16.89~\mathrm{mm}^3\)
+(\(286.89\) vs.\ \(303.78~\mathrm{mm}^3\)) across small, middle, and large
+strata (Fig.~\ref{fig:h2-forest}).
+
+Figure~\ref{fig:rep-case} displays the rule-selected representative subject
+(\texttt{BRATS\_024}, whose 12.54\% relative FH reduction from Global to G-b
+was closest to the median among subjects with positive Global FH), showing
+retained lesion-boundary contrast alongside moderated extra-lesional signal.
+The prespecified failure rules identify four distinct failure modes:
+\texttt{BRATS\_209} had both the largest extra-lesional FH under G-b
+(rule F1: \(4{,}029~\mathrm{mm}^3\), 34 components) and largest
+periventricular/CSF-adjacent FH burden (rule F4: \(1{,}943~\mathrm{mm}^3\)
+within 5\,mm of the approximate CSF mask); \texttt{BRATS\_213} showed the
+highest high-signal lesion omission (rule F2: 97.60\%, or 33{,}741 of
+34{,}571 reference-high lesion voxels lowered to \(t_h\) or below); and
+\texttt{BRATS\_297} exhibited the largest low-uncertainty confident error
+(rule F3: 131{,}462 voxels in the lowest fifth of \(b\), \(b \le 0.03992\),
+had G-b absolute error \(>0.20\); Fig.~\ref{fig:failure-f3}).
+
+\input{figures/case_figures}
