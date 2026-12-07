@@ -1,0 +1,59 @@
+\section{Results}
+\label{sec:results}
+
+% g4 (0ca1dde): results/test/summary.csv and results/test/primary_endpoints.csv.
+Tables~\ref{tab:main-results} and \ref{tab:primary-endpoints} summarize
+the held-out evaluation and the three primary comparisons, respectively.
+All three analyses included 73 paired subjects.
+
+% g4 (0ca1dde): summary.csv, C and S_w1: Sh_edge, FH_vol (mean);
+% primary_endpoints.csv, H1: mean_difference, ci_low, ci_high, p_holm, decision.
+\paragraph{H1. Sharpness and false hyperintensity after fine-tuning}
+Following fine-tuning with the combined L1 and adversarial loss,
+\(S_{w1}\) had a mean lesion-edge sharpness ratio of 0.84154, compared
+with 0.71183 for \(C\). Its mean ratio was closer to 1. Mean FH volume increased from
+\(94.55~\mathrm{mm}^3\) with \(C\) to \(743.29~\mathrm{mm}^3\) with
+\(S_{w1}\). The mean paired increase was \(648.74~\mathrm{mm}^3\)
+(95\% CI \([437.90,\,896.98]~\mathrm{mm}^3\), Holm-adjusted
+\(p=3.4681\times10^{-12}\)). Both prespecified conditions for H1 were met.
+
+% g4 (0ca1dde): summary.csv, G-b, Global, S_w1, DNI: FH_vol and Sh_edge (mean);
+% primary_endpoints.csv H2; primary_differences_per_case.csv H2, including zero pairs;
+% test_report.md for descriptive test R at the frozen validation parameters.
+\paragraph{H2. Gated and global fusion at the validation-selected settings}
+Mean FH volume was \(322.23~\mathrm{mm}^3\) for G-b and
+\(326.59~\mathrm{mm}^3\) for Global. The prespecified directional
+signed-rank comparison favored G-b (Holm-adjusted \(p=0.023107\)).
+The mean paired difference, G-b minus Global, was
+\(-4.36~\mathrm{mm}^3\) (95\% bootstrap CI
+\([-25.95,\,17.23]~\mathrm{mm}^3\)). The interval includes zero,
+leaving the mean benefit over Global uncertain
+(Fig.~\ref{fig:h2-forest}). Compared with \(S_{w1}\), G-b reduced mean FH
+volume by 56.65\%, meeting the prespecified 30\% reduction criterion.
+The two criteria supported H2. At the frozen settings, the observed
+test-set \(R\) was 0.71095 for G-b, 0.70526 for Global, and 0.67378 for
+DNI (Fig.~\ref{fig:sharpness-fh}).
+
+% g4 (0ca1dde): uncertainty_summary.csv AUROC, target abs_error_gt_0.10, signals b and |grad mu|;
+% primary_endpoints.csv H3 paired effect and p_holm; primary_endpoints.md absolute b CI.
+\paragraph{H3. Localization of large synthesis errors}
+The subject-mean AUROC of \(b\) was 0.66732 (95\% bootstrap CI
+\([0.63574,\,0.69751]\)), and that of the gradient baseline was 0.63979.
+The mean paired AUROC difference was 0.02753 (95\% bootstrap CI
+\([0.01950,\,0.03538]\), Holm-adjusted \(p=6.6142\times10^{-8}\)).
+The comparison with the gradient baseline met the directional
+criterion. The mean and lower interval bound fell below 0.80 and 0.70,
+respectively, yielding partial support for H3.
+
+% g4 (0ca1dde): summary.csv: FH_vol, LMF, Dice (mean); HD95_mm (median);
+% segmentation_per_case.csv; all values are descriptive.
+\paragraph{Lesion signal retention and downstream segmentation}
+Mean LMF was 0.42123 for G-b, 0.40183 for \(S_{w1}\), and 0.41803
+for Global. Mean Dice was 0.83012, 0.83247, and 0.83115, respectively.
+Acquired FLAIR yielded a mean Dice of 0.86980. The lower mean FH volume
+of G-b relative to \(S_{w1}\) coincided with a higher mean LMF and a
+slightly lower mean Dice in this cohort.
+
+\input{tables/main_results}
+\input{tables/primary_endpoints}
+\input{figures/results_figures}

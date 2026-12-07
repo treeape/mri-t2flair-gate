@@ -1,0 +1,34 @@
+\subsection{Data}
+\label{sec:data}
+
+% g4 (0ca1dde): data/split.json; src/data/split.py; results/qc/qc_report.md.
+We used the 484 labeled subjects in the training release of the public
+Brain Tumour task (\texttt{Task01\_BrainTumour}) of the Medical Segmentation
+Decathlon~\cite{antonelli2022medical}. The study used paired T2-weighted
+(T2w), T1-weighted (T1w), and fluid-attenuated inversion recovery (FLAIR)
+volumes and the supplied voxelwise tumor annotations. We randomly assigned
+subjects to disjoint training ($n=338$), validation ($n=73$), and test
+($n=73$) sets by permuting sorted subject identifiers with a fixed seed of 42.
+The checkpoint-monitoring subset comprised the first 20 validation
+subjects in the resulting split. The full validation set was used for
+evaluation calibration. All modalities, annotations, and slices from a
+subject followed the same assignment. Test predictions were exported after
+the evaluation configuration was frozen.
+
+% g4 (0ca1dde): src/data/preprocess.py; src/data/dataset.py; results/qc/qc_report.md;
+% handoff/20261205_A_to_B_P3.md for the model input and validation monitoring.
+We reoriented the volumes and annotations to a common
+right--anterior--superior orientation and checked their spatial alignment
+on the supplied 1-mm isotropic grid. Volumes were stored as
+\(155\times240\times240\) arrays in axial-first \((z,x,y)\) order.
+For each subject, the brain mask was the hole-filled union of the
+positive-intensity supports of the paired FLAIR, T1w, and T2w volumes.
+Each modality was scaled independently using its 0.5th and 99.5th
+percentiles within that subject's mask. We clipped scaled values to
+\([0,1]\) and set voxels outside the mask to zero. The original tumor
+annotations were retained, and positive labels defined the binary lesion
+foreground for evaluation.
+
+The synthesis network received three adjacent axial T2w slices. The
+support mask also used the paired acquired FLAIR and T1w volumes, so the
+experiment represents retrospective synthesis with a paired-image mask.

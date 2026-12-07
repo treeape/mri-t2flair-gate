@@ -1,0 +1,116 @@
+\subsection{Evaluation}
+\label{sec:evaluation}
+
+% g4 (0ca1dde): src/eval/metrics.py and src/eval/hallucination.py;
+% configs/eval_frozen.yaml at g3-freeze (769fb5a) for all spatial and intensity thresholds.
+\paragraph{Image fidelity and sharpness}
+Let \(x\) be the acquired FLAIR, \(\hat{x}\) the synthesized FLAIR,
+\(B\) the brain mask, and \(L\) the positive-label lesion mask.
+We computed mean absolute error (MAE), peak signal-to-noise ratio (PSNR,
+unit intensity range), and structural similarity (SSIM) within \(B\).
+Our three-dimensional SSIM implementation~\cite{wang2004image} used
+uniform \(7\times7\times7\)-voxel windows with local moments computed
+over brain voxels and averaged over brain centers. We also computed MAE
+within \(L\) and the relative absolute error of lesion-to-background
+contrast, defined as the mean intensity in \(L\) divided by the mean
+intensity in the eligible outside-lesion region \(\Omega_{\mathrm{out}}\).
+Lesion-edge sharpness, \(\mathrm{Sh}_{\mathrm{edge}}\), is the ratio of
+the mean gradient magnitude in \(\hat{x}\) to that in \(x\), measured
+in the brain-masked, 2-mm band on either side of the lesion boundary.
+A ratio of 1 indicates matched mean gradient magnitude. We also
+measured the analogous ratio within the 2-mm-eroded brain mask.
+
+\paragraph{False hyperintensity and lesion misses}
+The evaluation region \(\Omega_{\mathrm{out}}\) is \(B\) eroded by
+2\,mm with the 3-mm dilation of \(L\) removed. In this region, a voxel
+was a false hyperintensity (FH) candidate if
+\(\hat{x}>t_h\), \(x\leq t_h\), and \(\hat{x}-x\geq\delta\).
+FH volume is the summed volume of 26-connected candidate components
+of at least \(10~\mathrm{mm}^3\). We also recorded component counts and
+reported FH volume separately in the 2-mm brain rim outside the
+dilated lesion mask. The lesion miss fraction (LMF) is the proportion
+of lesion voxels with \(x>t_h\) whose synthesized intensity is at or
+below \(t_h\). The lesion component miss fraction (LCM) is the
+proportion of 26-connected lesion components of at least 10 voxels
+in which fewer than half the voxels have \(\hat{x}>t_h\).
+
+% g4 (0ca1dde): results/val/threshold_review.md; results/val/b_eval/sensitivity_per_case.csv;
+% results/val/b_eval/selection.json; results/val/b_eval/dni_working_point.json;
+% configs/eval_frozen.yaml; src/eval/pilot.py; src/eval/validation.py.
+\paragraph{Validation calibration}
+We set \(t_h=0.82568359375\) using the pooled 99th percentile of
+acquired FLAIR intensities in \(\Omega_{\mathrm{out}}\) across the
+73 validation subjects and fixed \(\delta=0.10\).
+For a validation sensitivity analysis, we varied \(t_h\) and \(\delta\)
+individually by \(\pm20\%\) for \(C\), \(S_{w1}\), G-b, and Global.
+The fusion parameters and minimum component size were held fixed.
+We defined sharpness retention for method \(m\) as
+\begin{equation}
+R(m)=\frac{\overline{\mathrm{Sh}}_m-\overline{\mathrm{Sh}}_C}
+          {\overline{\mathrm{Sh}}_{S_{w1}}-\overline{\mathrm{Sh}}_C},
+\label{eq:sharpness-retention}
+\end{equation}
+where each \(\overline{\mathrm{Sh}}\) is the subject mean of
+\(\mathrm{Sh}_{\mathrm{edge}}\). We scanned 30 logarithmically spaced
+values of \(\tau\) from \(10^{-6}\) to \(10^{2}\) for G-b, G-mc, and G-dis,
+and values of \(\alpha\) from 0 to 1 in steps of 0.02 for Global.
+We located the crossing of \(R=0.70\) by linear interpolation and
+refined each image-space working point with Brent's method in the same
+grid interval. G-rand reused the G-b gate values and \(\tau\) with their
+within-brain locations shuffled at seed 0. For deep network interpolation
+(DNI), we interpolated on the validation curve formed by the two
+endpoints and weight-interpolation predictions at
+\(\alpha\in\{0.2,0.4,0.6,0.8\}\). We then exported predictions at the
+selected \(\alpha=0.7364104020\) and measured validation \(R=0.69907\).
+We froze these parameters and the FH settings before evaluating the
+test set. Lesion-volume strata used the validation cutpoints at
+78.274 and 131.589\,mL.
+
+% g4 (0ca1dde): src/eval/validation_seg.py; results/test/segmentation_run.json;
+% results/test/segmentation_per_case.csv; results/test/segmentation_infinite_counts.csv.
+\paragraph{Downstream segmentation}
+We applied one fixed FLAIR segmenter to acquired and synthesized FLAIR
+and compared the output with the binary lesion annotations. We report
+mean Dice and median 95th-percentile Hausdorff distance (HD95). HD95
+was the larger of the two directional 95th-percentile surface distances,
+in millimeters. Exactly one empty mask yielded infinite HD95. Two
+empty masks yielded zero distance. All test distances were finite.
+Mask inference used FP32 on an NVIDIA GeForce RTX 3060 Laptop GPU
+with TF32 disabled.
+
+% g4 (0ca1dde): src/eval/pilot.py; results/test/uncertainty_per_case.csv;
+% results/test/uncertainty_summary.csv; configs/eval_frozen.yaml for H3.
+\paragraph{Uncertainty localization}
+We computed the area under the receiver operating characteristic curve
+(AUROC) within each subject's brain mask for detecting
+\(\lvert x_{S_{w1}}-x\rvert>0.10\). The primary comparison used the
+predicted scale \(b\) and the regression gradient magnitude
+\(\lVert\nabla\mu\rVert\). We separately evaluated localization of
+FH voxels in \(S_{w1}\) predictions. Average precision was used for
+area under the precision--recall curve. We omitted undefined AUROCs
+when a subject had only one voxel class for the target. We also
+recorded area under the sparsification error curve for absolute error,
+using the normalized gap between uncertainty-based and oracle removal
+of voxels.
+
+% g4 (0ca1dde): configs/eval_frozen.yaml, src/eval/p4_stats.py,
+% results/test/primary_endpoints.csv, and results/test/primary_differences_per_case.csv.
+\paragraph{Primary comparisons and statistical analysis}
+The subject was the unit of analysis. The three prespecified one-sided
+paired Wilcoxon signed-rank tests assessed larger FH volume for
+\(S_{w1}\) than \(C\) (H1), lower FH volume for G-b than Global (H2),
+and higher AUROC for \(b\) than for the gradient baseline (H3). We used
+Holm correction across these three tests at a family-wise level of
+0.05~\cite{holm1979simple}. Zero differences were excluded from ranking.
+Mean paired differences and the absolute
+mean AUROC of \(b\) were summarized with two-sided 95\% percentile bootstrap
+intervals from 10{,}000 subject-level resamples (seed 0).
+H1 also required the mean \(\mathrm{Sh}_{\mathrm{edge}}\) of \(S_{w1}\)
+to be closer to 1. H2 also required the mean FH volume of G-b to be
+at least 30\% lower than that of \(S_{w1}\), calculated from the ratio
+of their subject means. H3 additionally required a mean AUROC of at
+least 0.80 and a 95\% interval lower bound above 0.70.
+We classified a hypothesis as supported when its directional test and
+accompanying requirement were met, partially supported when only one
+was met, and unsupported when neither was met. Remaining comparisons
+were descriptive.
