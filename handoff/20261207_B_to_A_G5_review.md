@@ -90,3 +90,19 @@ $env:PYTHON_BIN = $cpu.Replace('\','/')
 73 个病例的分割掩膜归档哈希均与 G4 一致。复算生成的锐度与 FH 图、H2 森林图、病灶体积分层图、代表病例和 F3 病例图也通过了与 G4 的逐字节对照。[82 项主表逐项对照](../results/reproducibility/G5_main_table_comparison.csv) · [完整核验记录](../results/reproducibility/G5_reproduction_verification.json)
 
 主表复现通过。稿件的三处文字意见已按收到的 PDF 页码列出，待双方确认同一份定稿后登记 G5。
+
+## 修订版定稿确认
+
+2026-12-07，B 核对 A 提供的修订版。以下两个文件的 SHA-256 均与新 `SHA256SUMS.txt` 的对应条目完全一致。清单本身的 SHA-256 为 `f6828d4c4c50cd796fc57ef1843976ae52a1fabb1af0dbb59c52eb45dbf67707`。
+
+| 定稿文件 | SHA-256 |
+|---|---|
+| `T2w-FLAIR_P5_TMI_G5_review.pdf` | `f4627bb4f14da615464f66cc96b4c7be12e42796d95a0ac4529357990ee02e47` |
+| `T2w-FLAIR_P5_TMI_G5_Overleaf.zip` | `7c2911c34edcbac14bbab17ab73b2b2eb88a03a8ac53935e4f16fa3f248788bc` |
+
+- **第 1 页摘要** 明确 56.65% 是 G-b 相对 S_w1 的平均 FH 降幅，同时保留相对 Global 的均值收益不确定、H3 部分支持的表述。
+- **第 6 页验证校准** 明确 G-rand 保持冻结的 G-b τ 固定，种子为 0，在每例脑掩膜内打乱门控值。
+- **第 9 页 Fig. 5** 将 F3 低 b 区域定义为脑内 b 的第 20 百分位或以下。b 面板的显示范围为 0 至脑内第 95 百分位，绝对误差面板为 0 至 0.40。
+- **第 7 页 Table II 和 III** 与上一版一致。主表 82 个数值再次与 G4 对照，H1、H2 为支持，H3 为部分支持。相对 Global 的平均配对差仍为 −4.36 mm³，95% bootstrap CI [−25.95, 17.23] mm³。[G4 主要终点](../results/test/primary_endpoints.md)
+
+PDF 共 10 页。Overleaf 包的两张表、结论和结果图资源与上一版一致，三处修订在源文件和 PDF 上均核对通过。B 确认上述文件可作定稿。登记 G5 采用这两个文件的校验值，复现证据沿用 `5227597`。[已核验的复现记录](../results/reproducibility/G5_reproduction_verification.json)
