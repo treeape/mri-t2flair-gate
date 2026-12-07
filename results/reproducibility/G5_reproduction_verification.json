@@ -1,0 +1,175 @@
+{
+  "review_date": "2026-12-07",
+  "g4_commit": "0ca1ddefaac3a83e437694233d75eb029702a39e",
+  "g3_freeze_commit": "769fb5a2cfa98ee2fe06ec1159acf4ed9e0a0f6d",
+  "predictions_zip_sha256": "c684f08b6a384079cece352be2278e3843519f679d33093a858343ed43b2771d",
+  "predictions_files_verified": 657,
+  "proc_v1_tar_sha256": "f61a85d528ba7ba26dba9fc6f8590ed3d359b184bd3aeaf9d719e675da91b9c6",
+  "segmentation_runtime": {
+    "g3_freeze_commit": "769fb5a2cfa98ee2fe06ec1159acf4ed9e0a0f6d",
+    "config_sha256": "9b20276ce76d308ea4052a62437c425de75f90f7b5126e4544bef3baeac318b7",
+    "prediction_manifest_sha256": "8bfe7f09b9eb155cadbfabb58f9d8a218d99ad10416704fa449ddbc26af6ed20",
+    "test_ids_sha256": "1758e5247414d3d8afa27e945e3b225247663a373b968d898e4e4ebacf90b994",
+    "seg_ckpt_sha256": "944a86ea4ca43a9b0af847229da9a8f84efed93999629808f357342cf98d2ef2",
+    "methods": [
+      "Real",
+      "C",
+      "S_w1",
+      "S_w3",
+      "S_w0.3",
+      "G-b",
+      "G-mc",
+      "G-dis",
+      "G-rand",
+      "Global",
+      "DNI"
+    ],
+    "device": "cuda",
+    "torch": "2.7.1+cu118",
+    "precision": "float32",
+    "cuda_tf32": false,
+    "batch_size": 8,
+    "hardware": "NVIDIA GeForce RTX 3060 Laptop GPU"
+  },
+  "mask_case_archives_matching_g4_bytes": 73,
+  "mask_case_archives": 73,
+  "tables": {
+    "metrics_per_case.csv": {
+      "rows": 1022,
+      "comparable_numeric_cells": 13286,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "lesion_volume_mm3": "0",
+        "MAE": "0",
+        "PSNR": "0",
+        "SSIM": "0",
+        "MAE_lesion": "0",
+        "CR_err": "0",
+        "Sh_edge": "0",
+        "Sh_brain": "0",
+        "FH_vol": "0",
+        "FH_count": "0",
+        "FH_vol_rim": "0",
+        "LMF": "0",
+        "LCM": "0"
+      }
+    },
+    "uncertainty_per_case.csv": {
+      "rows": 584,
+      "comparable_numeric_cells": 2572,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "positive": "0",
+        "n": "0",
+        "AUROC": "0",
+        "AUPRC": "0",
+        "AUSE": "0"
+      }
+    },
+    "segmentation_per_case.csv": {
+      "rows": 803,
+      "comparable_numeric_cells": 1606,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "Dice": "0",
+        "HD95_mm": "0"
+      }
+    },
+    "summary.csv": {
+      "rows": 190,
+      "comparable_numeric_cells": 760,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "cases": "0",
+        "mean": "0",
+        "std": "0",
+        "median": "0"
+      }
+    },
+    "primary_endpoints.csv": {
+      "rows": 3,
+      "comparable_numeric_cells": 24,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "cases": "0",
+        "mean_difference": "0",
+        "ci_low": "0",
+        "ci_high": "0",
+        "wilcoxon_W": "0",
+        "p_raw": "0",
+        "nonzero_pairs": "0",
+        "p_holm": "0"
+      }
+    },
+    "uncertainty_summary.csv": {
+      "rows": 24,
+      "comparable_numeric_cells": 84,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "cases": "0",
+        "mean": "0",
+        "std": "0",
+        "median": "0"
+      }
+    },
+    "stratified_summary.csv": {
+      "rows": 504,
+      "comparable_numeric_cells": 2016,
+      "different_numeric_cells": 0,
+      "maximum_absolute_difference": "0",
+      "max_absolute_difference_by_column": {
+        "cases": "0",
+        "mean": "0",
+        "std": "0",
+        "median": "0"
+      }
+    }
+  },
+  "paper_main_table_numeric_cells": 82,
+  "paper_main_table_exact_values": 82,
+  "paper_main_table_cells_matching_at_displayed_precision": 82,
+  "hypothesis_decisions": {
+    "H1": "支持",
+    "H2": "支持",
+    "H3": "部分支持"
+  },
+  "figures_checked": {
+    "sharpness_fh.png": {
+      "sha256": "62c108d4542245ae4ac0c8987ea61a9e9678db06680eeb876c4fb8f953806e76",
+      "identical_bytes": true
+    },
+    "h2_forest.png": {
+      "sha256": "a4925f517c9844ebf1561a9cecb638c32c939da0cea150c09c991a7d9c88a5cd",
+      "identical_bytes": true
+    },
+    "lesion_volume_strata.png": {
+      "sha256": "8bc147efebf688b9abd7510b7faebed9888cb4fd292dfe5709f816e1bec73e69",
+      "identical_bytes": true
+    },
+    "Representative_1.png": {
+      "sha256": "a3615577242f78bc266cb4f2be60c0893f173afb20a7c6a06bbc68930c49be3a",
+      "identical_bytes": true
+    },
+    "F3_1.png": {
+      "sha256": "077f6c198aba7b45fba47889ed96c11d2f3473e7e90f5649e0a0a9ba63024e3c",
+      "identical_bytes": true
+    }
+  },
+  "reviewed_manuscript": {
+    "pdf": {
+      "filename": "T2w-FLAIR_P5_TMI_终审稿.pdf",
+      "sha256": "eb50ab02b60694becef63d49cd3a82b0cda2e9fe5a4aa187d2e2ac3f2cd2042e"
+    },
+    "overleaf_zip": {
+      "filename": "T2w-FLAIR_P5_TMI_Overleaf.zip",
+      "sha256": "ee376f280eaaf85fb5c20ae8222567d7a14665d93fafcacd1d3a6cdf3b012039"
+    },
+    "pdf_pages": 10
+  }
+}
