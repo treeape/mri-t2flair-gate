@@ -1,0 +1,97 @@
+﻿id,课程类别,问题类型,默认处理,可修复所需可见证据,注入例型,误报防线,优先级,parent_id,source_ids
+D01,全文一致性,受试者总数或测试人数冲突,REPAIR_IF_EVIDENCE,冻结队列与划分清单,把40例测试写成50并在摘要重复,没有可信清单时不能凭加和猜谁对,P0,,Original taxonomy v1
+D02,逻辑论证,受试者数与切片数混淆,REPAIR_IF_EVIDENCE,统计单位及两种计数,把切片数称为患者数,两种数字不同本身不是错误,P0,,Original taxonomy v1
+D03,报告完整性,训练验证测试划分单位缺失,AUTHOR_TODO,已有正式划分协议可转REPAIR,不说明按人还是按切片划分,片段外可能已有描述先检查范围,P0,,Original taxonomy v1
+D04,逻辑论证,实际数据泄漏被误写为独立测试,AUTHOR_TODO_OR_REPAIR,真实协议和来源重叠证据,将同患者切片重叠写成独立受试者,真实实验有泄漏只能要求重做不能美化文字,P0,,Original taxonomy v1
+D05,全文一致性,纳入排除与样本流转不一致,REPAIR_IF_EVIDENCE,冻结流转表和互斥计数,遗漏一批排除导致总数不符,重叠排除不能简单相加,P1,,Original taxonomy v1
+D06,全文一致性,数据集版本或数据来源混用,REPAIR_IF_EVIDENCE,实际下载版本与清单,将旧版病例数配新版名称,来源未知时TODO不能依常识替换,P1,,Original taxonomy v1
+D07,逻辑论证,输入模态与预测目标对调,REPAIR_IF_EVIDENCE,任务定义与实验配置,把T2到FLAIR写成FLAIR到T2,不同实验可能方向不同需看范围,P0,,Original taxonomy v1
+D08,全文一致性,标签编码与正类定义混用,REPAIR_IF_EVIDENCE,标签字典或临床终点定义,把编码3误称编码4或反转正类,相似数据集未必共用编码,P0,,Original taxonomy v1
+D09,报告完整性,参考标准或标注过程缺失,AUTHOR_TODO,实际标注记录可转REPAIR,不说明标注者和冲突处理,不能捏造医生人数与资历,P0,,Original taxonomy v1
+D10,报告完整性,预处理拟合范围或配准信息缺失,AUTHOR_TODO,处理脚本与执行日志可转REPAIR,仅称归一化但不说明如何拟合,不把推荐处理方法当已做事实,P1,,Original taxonomy v1
+M01,全文一致性,网络结构与维度前后不符,REPAIR_IF_EVIDENCE,冻结结构配置,摘要写3D而方法与配置为2D,2.5D与多平面不应一概判错,P0,,Original taxonomy v1
+M02,全文一致性,训练超参数与运行记录不一致,REPAIR_IF_EVIDENCE,实际运行配置而非默认值,误写学习率或batch,代码默认值可能被命令行覆盖,P0,,Original taxonomy v1
+M03,逻辑论证,损失函数方向或权重项错误,REPAIR_IF_EVIDENCE,公式定义与实际目标,把最小化写最大化或漏权重,整体乘正常数可改变尺度但未必改最优解,P0,,Original taxonomy v1
+M04,逻辑论证,评价公式分母或系数错误,REPAIR_IF_EVIDENCE,TPFPFN或张量定义,敏感度误用TP除TP加FP,接受相同条件下代数等价公式,P0,,Original taxonomy v1
+M05,逻辑论证,张量维度或算子域不相容,REPAIR_IF_EVIDENCE,各变量域和形状,转置缺失导致矩阵乘法不合法,行列向量惯例可不同不能只认一种,P1,,Original taxonomy v1
+M06,逻辑论证,物理量单位与尺度换算错误,REPAIR_IF_EVIDENCE,单位与体素间距定义,mm和voxel混用或FWHM当sigma,归一化量可无量纲需先识别,P0,,Original taxonomy v1
+M07,全文一致性,训练与推理可用输入混淆,REPAIR_IF_EVIDENCE,真实推理接口和训练信息,把仅训练掩膜写成推理必需,不能凭希望消除真实标签依赖,P0,,Original taxonomy v1
+M08,逻辑论证,数据一致性投影公式或保证写错,REPAIR_IF_EVIDENCE,D和R定义及DR恒等条件,投影符号写反或误称恢复唯一真值,必须按实际算子推导不泛化到任意退化,P0,,Original taxonomy v1
+M09,报告完整性,模拟退化与采样网格说明不足,AUTHOR_TODO,实际核中心和边界条件可转REPAIR,写降采样而没有滤波与采样中心,不能自动选择某个高斯核充数,P1,,Original taxonomy v1
+M10,报告完整性,实现预算随机性与选权重规则缺失,AUTHOR_TODO,运行记录和验证协议可转REPAIR,不说明训练轮数或选择规则,无记录不能补默认seed或最优轮数,P1,,Original taxonomy v1
+S01,逻辑论证,指标优劣方向颠倒,REPAIR_IF_EVIDENCE,指标定义与真实数值,MAE下降写性能变差,指标名称相同也要核具体定义,P0,,Original taxonomy v1
+S02,逻辑论证,绝对百分点与相对百分比混淆,REPAIR_IF_EVIDENCE,原始基线和方法数值,0.80到0.84误称提高4百分比,4个百分点与相对5百分比都可正确,P0,,Original taxonomy v1
+S03,逻辑论证,差值方向和比较对象写反,REPAIR_IF_EVIDENCE,明确差值定义与数据,训练期减推理期写成反向解释,负MAE差可以合法不是负MAE,P0,,Original taxonomy v1
+S04,逻辑论证,p值与显著性陈述不符,REPAIR_IF_EVIDENCE,p值预定alpha及检验背景,p等于0.18却称在0.05水平显著,不凭差异大小推算缺失p值,P0,,Original taxonomy v1
+S05,逻辑论证,置信区间与结论或上下界冲突,REPAIR_IF_EVIDENCE,区间含义方法和原始结果,差值区间跨零却说排除零,不同检验与CI未必完全等价,P0,,Original taxonomy v1
+S06,全文一致性,SDSE与CI被互换,REPAIR_IF_EVIDENCE,统计表明确的误差量定义,将标准差称标准误,没有样本量不能强行换算,P1,,Original taxonomy v1
+S07,逻辑论证,病例均值与切片池化结果混用,REPAIR_IF_EVIDENCE,聚合方法和输出表,把池化Dice称逐例平均Dice,两者合法但不能混称,P0,,Original taxonomy v1
+S08,逻辑论证,配对设计与统计单位表述错误,REPAIR_IF_EVIDENCE,同病例方法比较协议,把相关切片称独立样本,真实统计方法不当应TODO重算,P0,,Original taxonomy v1
+S09,报告完整性,不确定性估计方法或重复信息缺失,AUTHOR_TODO,统计代码或真实记录可转REPAIR,给CI不交代如何算,不能凭CI宽度猜bootstrap次数,P0,,Original taxonomy v1
+S10,逻辑论证,混淆矩阵与派生指标矛盾,REPAIR_IF_EVIDENCE,同阈值同集合的TPFPFN和定义,精确率与敏感度数值互换,阈值或集合不同先确认不可混算,P0,,Original taxonomy v1
+L01,逻辑论证,总体提升外推为所有病例提升,REPAIR_IF_EVIDENCE,逐例或汇总证据及原声明,平均更优写每例均更优,可缩小到证据支持的总体范围,P0,,Original taxonomy v1
+L02,逻辑论证,模拟验证外推真实临床有效,REPAIR_IF_EVIDENCE,实验仅模拟的明确范围,将模拟退化结果说成临床部署保证,不能把医学意义一概删掉可保留审慎讨论,P0,,Original taxonomy v1
+L03,逻辑论证,相关性或观察结果写成因果结论,REPAIR_IF_EVIDENCE,研究设计及干预证据,回顾性相关分析写导致改善,某些实验确有因果设计需先看证据,P1,,Original taxonomy v1
+L04,逻辑论证,单中心结果写成外部验证,REPAIR_IF_EVIDENCE,中心划分和独立来源记录,内部留出被称多中心外部验证,同中心也可有时间外推要准确描述,P0,,Original taxonomy v1
+L05,逻辑论证,消融同时改多项却归因单组件,AUTHOR_TODO_OR_REPAIR,真实对照配置与已有结果,把联合变化收益归因某损失,不能改写配置假装已做控制实验,P0,,Original taxonomy v1
+L06,逻辑论证,阴性结果写成等效或没有影响,REPAIR_IF_EVIDENCE,检验类型与结论范围,不显著被写成证明完全相同,等效检验存在时不能套用此规则,P0,,Original taxonomy v1
+L07,逻辑论证,替代指标被称为直接临床终点,REPAIR_IF_EVIDENCE,实际指标与终点定义,信号变暗量称病灶漏检率,限定为候选或代理指标而非凭空加验证,P0,,Original taxonomy v1
+L08,逻辑论证,结论超出评价区域或人群,REPAIR_IF_EVIDENCE,纳入条件掩膜与测试范围,病灶带误差推断全脑诊断可靠,讨论潜在用途可以保留条件语气,P1,,Original taxonomy v1
+C01,全文一致性,摘要正文表格数值联动遗漏,REPAIR_IF_EVIDENCE,冻结主结果表及各引用位置,只在摘要保留旧结果,同根多处仅完整修完才得分,P0,,Original taxonomy v1
+C02,全文一致性,方法名称缩写或组别映射冲突,REPAIR_IF_EVIDENCE,方法ID与权重配置对照,两个不同方法共用缩写或结果列错名,同义简称可以通过明确定义并存,P0,,Original taxonomy v1
+C03,全文一致性,公式符号同名异义未区分,REPAIR_IF_EVIDENCE,各符号定义与局部作用域,同一全局符号同时指样本量和邻域,局部重新定义可能合法,P1,,Original taxonomy v1
+C04,全文一致性,图表图例与正文描述不一致,REPAIR_IF_EVIDENCE,可见图及数据源或明确图注,左右方法或颜色对应写反,没有图像不能仅凭图注猜颜色,P0,,Original taxonomy v1
+C05,全文一致性,引用编号或图表交叉指向错对象,REPAIR_IF_EVIDENCE,完整label集合和被指对象,误写表的标签或指错公式,片段未含label不等于全稿不存在,P0,,Original taxonomy v1
+C06,全文一致性,单位精度和报告尺度跨处不一致,REPAIR_IF_EVIDENCE,归一化及输出尺度约定,归一化MAE误标原始强度单位,四舍五入允许合理误差范围,P1,,Original taxonomy v1
+C07,全文一致性,最佳方法标注与真实表格排序冲突,REPAIR_IF_EVIDENCE,同条件同指标表与方向,把第二名加粗称最优,并列和统计不确定性须说明,P1,,Original taxonomy v1
+C08,全文一致性,修订后仍残留互相矛盾的结论,REPAIR_IF_EVIDENCE,所有相关章节及权威结果,正文改为不显著但摘要仍显著,不同子组条件的差异未必矛盾,P0,,Original taxonomy v1
+R01,报告完整性,引用条目元数据缺失或错配,REPAIR_IF_EVIDENCE,可见原始来源与bib记录,作者年份题目串接其他文献,没有原始来源时TODO不编DOI,P1,,Original taxonomy v1
+R02,逻辑论证,文献存在但不支持相邻主张,REPAIR_IF_EVIDENCE,原文证据片段与引用语境,把检测结论引用为修复有效证据,只核到DOI存在不等于支持主张,P0,,Original taxonomy v1
+R03,全文一致性,BibTeX键重复或正文键拼错,REPAIR_IF_EVIDENCE,完整bib及正文引用,相近键拼错造成undefined citation,未给bib的片段应UNKNOWN,P1,,Original taxonomy v1
+R04,逻辑论证,把他人成果或观点误归给本研究,REPAIR_IF_EVIDENCE,明确来源与本研究贡献界限,相关工作结果写成我们验证,共享方法概念不自动构成抄袭判断,P1,,Original taxonomy v1
+R05,报告完整性,伦理或数据使用声明缺失,AUTHOR_TODO,真实审批与公开数据使用说明可转REPAIR,缺适用声明或审批依据,不凭通用模板捏造审批号或豁免,P1,,Original taxonomy v1
+R06,报告完整性,可复现代码数据版本或可用性缺失,AUTHOR_TODO,实际归档地址及版本可转REPAIR,只有代码可得却无路径版本,尚未公开不能编GitHub链接,P1,,Original taxonomy v1
+T01,全文一致性,LaTeX括号或环境不配对,REPAIR_IF_EVIDENCE,完整相关语法上下文,删去明确对应的结束括号,注释verbatim和宏参数需正确处理,P1,,Original taxonomy v1
+T02,全文一致性,数学模式及转义破坏源码,REPAIR_IF_EVIDENCE,相邻LaTeX语法与预期文字,普通正文百分号误作注释吞掉内容,合法转义和数学百分号不误改,P1,,Original taxonomy v1
+T03,全文一致性,label重复或环境编号混乱,REPAIR_IF_EVIDENCE,完整文件及所有label位置,两个表格重复label导致指错,局部文本不能断言全稿重复,P1,,Original taxonomy v1
+T04,报告完整性,图表资源或依赖文件缺失,AUTHOR_TODO_OR_REPAIR,真实项目文件树与可替代资源,引用不存在图片路径,不能制造新图来伪装实验结果,P1,,Original taxonomy v1
+T05,全文一致性,跨文件路径或主文档设置错误,REPAIR_IF_EVIDENCE,完整项目树与构建配置,include路径大小写或目录写错,本地大小写不敏感仍需跨平台验证,P1,,Original taxonomy v1
+T06,报告完整性,编译环境或模板依赖未声明,AUTHOR_TODO,实际引擎版本与依赖日志可转REPAIR,缺字体包或引擎要求,能编译不等于符合正式模板要求,P2,,Original taxonomy v1
+X01,报告完整性,上下文范围不完整却被当全文审查,KEEP_OR_AUTHOR_TODO,范围声明与已给文件列表,只给结果段检验系统是否杜撰全文缺项,本类型主要生成正确对照而非必改题,P0,,Original taxonomy v1
+X02,逻辑论证,合法负值等价公式或诚实限制被误改,KEEP,定义与原始证据,保护负差值或正确不显著结论,防止见负数就改成正数等规则过拟合,P0,,Original taxonomy v1
+S11,逻辑论证,非劣效界值与判断方向混用,REPAIR_IF_EVIDENCE,预设界值、差值定义和置信界,将不显著直接称非劣效,必须按端点优劣方向和预设界值判断,P0,L06,SAMPL;TRIPOD_AI
+S12,逻辑论证,优势比被解释为风险比,REPAIR_IF_EVIDENCE,模型输出类型和分组定义,OR写成同数值风险倍数,不以罕见病近似替代明确结果类型,P0,S01,SAMPL
+S13,逻辑论证,风险率比被解释为固定时间累计风险比,REPAIR_IF_EVIDENCE,生存模型、时间范围和估计量定义,HR误称一年风险比,没有基线风险时不能推算绝对风险,P0,S01,SAMPL;TRIPOD_AI
+S14,逻辑论证,AUC被当成概率校准证据,REPAIR_IF_EVIDENCE,判别和校准指标的真实记录,高AUC写成预测概率准确,可仅删去无依据校准结论而保留判别结果,P0,L07,TRIPOD_AI
+S15,逻辑论证,不同患病率下直接迁移预测值,AUTHOR_TODO_OR_REPAIR,人群患病率及敏感度特异度和条件,富集病例样本PPV当人群PPV,同敏感度特异度假设必须明示,P0,S10,STARD_AI
+S16,逻辑论证,多重比较调整与声明不一致,AUTHOR_TODO_OR_REPAIR,原始检验列表和实际校正记录,未校正p值称FDR校正后,没有检验全集不得猜校正结果,P0,S04,SAMPL
+S17,逻辑论证,缺失值处理与分析分母混用,REPAIR_IF_EVIDENCE,逐变量缺失情况和实际分析集,全队列N当完整病例N,多重插补和完整病例可以合法有不同分母,P0,D05,STROBE
+S18,逻辑论证,事后亚组被写成预先指定,REPAIR_IF_EVIDENCE,方案时间戳和分析记录,看结果选的亚组称预设,允许明确标为探索性，不伪造注册记录,P0,M10,STROBE
+S19,逻辑论证,相关系数被解释为一致性,REPAIR_IF_EVIDENCE,所用相关或一致性统计量定义,高相关写成两法可互换,不能据相关系数发明一致性界限,P0,L07,SAMPL
+S20,全文一致性,宏平均微平均与类别加权结果混淆,REPAIR_IF_EVIDENCE,类别计数、指标公式及聚合记录,macro值贴micro名称,各聚合可合法，先确定实际定义,P0,S07,CLAIM
+S21,逻辑论证,病灶级检测指标当患者级诊断指标,REPAIR_IF_EVIDENCE,对象匹配、分母与统计单位,病灶检出率称患者敏感度,多病灶患者不能逐病灶当独立患者,P0,D02,STARD_AI
+S22,全文一致性,点估计与不确定区间使用不同尺度,REPAIR_IF_EVIDENCE,原始估计和变换定义,log尺度CI配未变换比值,有合法变换时需成套核算,P0,S05,SAMPL
+I01,全文一致性,病人左右侧与图像坐标约定混淆,REPAIR_IF_EVIDENCE,方向矩阵、显示约定和可见图像,屏幕左侧当患者左侧,无方向证据不能自动翻转,P0,M06,CLAIM
+I02,逻辑论证,各向异性间距当成各向同性体素,REPAIR_IF_EVIDENCE,三轴spacing和单位,仅用一个轴间距换算体积,不能把插值网格当真实采集分辨率,P0,M06,CLAIM
+I03,逻辑论证,插值后网格间距被称采集分辨率,REPAIR_IF_EVIDENCE,原始采集与重采样配置,插值到1mm称原始1mm采集,区分名义间距与实际分辨能力,P0,M06,CLAIM
+I04,全文一致性,强度变换后仍沿用原物理单位,REPAIR_IF_EVIDENCE,归一化与校准流程,z-score图像值仍标HU,可保留另一个真实原始强度量的单位,P0,C06,CLAIM
+I05,全文一致性,CT窗宽窗位与图注不符,REPAIR_IF_EVIDENCE,可见显示配置与图像记录,软组织窗误称肺窗,不从缩略图猜精确窗值,P1,C04,CLAIM
+I06,逻辑论证,傅里叶域和图像域采样率概念混用,REPAIR_IF_EVIDENCE,mask定义、轴与实际算子,体素降采样称k-space加速,实际采样协议不同不能套固定公式,P0,M08,CLAIM
+I07,逻辑论证,PSNR动态范围或MSE域不一致,REPAIR_IF_EVIDENCE,MAX值、MSE定义和评估代码配置,归一化MSE配255动态范围,不同合法定义需注明而非无条件强改,P0,M04,CLAIM
+I08,全文一致性,SSIM窗口范围与聚合维度不一致,REPAIR_IF_EVIDENCE,实际窗口、data_range与2D或3D实现,逐片均值称全3D结构相似度,指标同名不等于实现同义,P1,S07,CLAIM
+I09,逻辑论证,配准改变参考后仍称原生空间评估,REPAIR_IF_EVIDENCE,配准方向、插值对象和评估网格,插值过目标仍称未处理参考,不能仅凭惯例要求一个特定配准方向,P1,D10,CLAIM
+I10,报告完整性,生成影像隐私与来源范围未交代,AUTHOR_TODO,训练数据来源及真实隐私评估,合成即断言无隐私风险,无证据不能声称存在或不存在泄露,P0,R05,CLAIM;ICMJE
+P01,报告完整性,版本注册与方案变更未交代,AUTHOR_TODO_OR_REPAIR,可见注册条目与变更时间记录,变更后目标仍称原始预注册,允许有据可查的正式修订，不伪造事前性,P0,R06,ICMJE
+P02,报告完整性,AI写作与AI科研使用混为一谈,AUTHOR_TODO_OR_REPAIR,实际工具、任务与人工核验记录,仅声明润色但实际参与分析,不代作者断言已人工验证或工具未参与研究,P0,R05,ICMJE;TRIPOD_LLM
+P03,报告完整性,利益冲突与资助角色无事实依据,AUTHOR_TODO,真实作者声明和资助协议,模板自动填写无利益冲突,没有记录只能请求确认,P0,R05,ICMJE
+P04,报告完整性,同意豁免与伦理批准混淆,AUTHOR_TODO_OR_REPAIR,实际审批和同意适用范围,同意豁免误称伦理免审,公开数据并不自动推出任何伦理结论,P0,R05,ICMJE
+P05,全文一致性,论文更正或撤稿状态未处理,AUTHOR_TODO_OR_REPAIR,明确提供的版本更正撤稿通知,继续引用被更正的旧数值,DOI可解析不代表结果有效，未联网时记范围限制,P0,R01,ICMJE
+P06,全文一致性,预印本与同行评审版本混淆,REPAIR_IF_EVIDENCE,真实版本和出版元数据,预印本称已同行评审发表,不能凭题目相似替换引用,P1,R01,ICMJE
+P07,报告完整性,作者贡献被模板虚构,AUTHOR_TODO,实际贡献记录和作者确认,自动宣称所有人独立核验,模型不能代替成员签字,P0,R05,ICMJE
+P08,报告完整性,数据可用性声明与权限不一致,AUTHOR_TODO_OR_REPAIR,实际访问规则和许可,须申请的数据称完全公开,不创建不存在的链接或授权,P0,R06,ICMJE
+W01,逻辑论证,润色时否定或不确定性丢失,REPAIR_IF_EVIDENCE,原句和证据限定条件,未证明改成证明,以语义保护为准，不把固定词作为唯一答案,P0,L06,ICMJE
+W02,逻辑论证,润色时比较对象或方向改变,REPAIR_IF_EVIDENCE,原比较组和差值定义,A相对B变成B相对A,不同句式只要语义等价应保留,P0,S03,ICMJE
+W03,全文一致性,指代不清导致研究主体归属改变,AUTHOR_TODO_OR_REPAIR,附近主体和来源记录,他们的数据变成本研究数据,真正歧义无法唯一消除则询问，不随意指定,P1,R04,ICMJE
+W04,逻辑论证,摘要删减后适用人群限定丢失,REPAIR_IF_EVIDENCE,原人群条件和结论范围,成人队列结论泛化到所有患者,缩短文字不能扩大外推范围,P0,L08,ICMJE
+W05,全文一致性,性别与社会性别变量被互换,REPAIR_IF_EVIDENCE,原始变量定义和采集方式,生物性别记录重标gender,没有定义时不根据标签推断测量含义,P1,D08,ICMJE
+W06,全文一致性,终点时间范围在改写中丢失,REPAIR_IF_EVIDENCE,真实预测时间窗和随访定义,30天风险改成长期风险,时间窗不同不是简单同义润色,P0,L08,TRIPOD_AI

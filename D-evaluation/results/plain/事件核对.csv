@@ -1,0 +1,4 @@
+﻿case,method,review,kind,id,bound
+p19,plain,primary,false_positive,R03,1
+p19,plain,secondary,false_positive,R03,1
+p39,plain,secondary,false_positive,R02,1

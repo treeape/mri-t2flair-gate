@@ -1,0 +1,10 @@
+﻿scope,kind,both_pass,only_plain,only_skill,neither
+fresh,REPAIR,30,0,0,0
+fresh,KEEP,26,0,0,0
+fresh,AUTHOR_TODO,3,0,0,1
+regression,REPAIR,104,0,0,1
+regression,KEEP,67,0,0,0
+regression,AUTHOR_TODO,7,0,0,0
+all,REPAIR,134,0,0,1
+all,KEEP,93,0,0,0
+all,AUTHOR_TODO,10,0,0,1

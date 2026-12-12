@@ -1,0 +1,1 @@
+The only available record gives 41 radiographs with one reference age per image. Neither the number of readers nor their identities are documented. Ethics paperwork is unavailable. Ask the authors to confirm missing details, and remove unsupported factual assertions without declaring misconduct.

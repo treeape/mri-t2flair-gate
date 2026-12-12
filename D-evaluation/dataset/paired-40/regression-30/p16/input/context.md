@@ -1,0 +1,1 @@
+Three mutually exclusive classes had 80, 15 and 5 test images. Correct counts were 72, 9 and 1 respectively. Report both overall accuracy and macro-average recall as percentages. Macro recall uses equal class weights. Use the macro equation reference when interpreting rare classes. Keep diagnostic counts.

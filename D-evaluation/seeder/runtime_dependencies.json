@@ -1,0 +1,1 @@
+{"python_minimum":"3.9","python_packages":[],"verification_only_libraries":["numpy","scipy","scikit-learn","statsmodels"],"notes":"Runtime helpers use standard library only. Independent verification used installed scientific libraries outside the distributable Skill; exact versions are in D-private execution receipts."}

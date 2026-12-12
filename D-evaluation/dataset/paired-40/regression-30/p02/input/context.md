@@ -1,0 +1,1 @@
+This was a simulated low-dose CT experiment only. Signal-to-noise ratio is abbreviated SNR. The simulated study used the same subjects at both settings. In the frozen results, the artifact rate fell from 20 percent to 15 percent. Both tables must remain separate. No real low-dose acquisitions or clinical endpoints were studied. Define abbreviations at first use.

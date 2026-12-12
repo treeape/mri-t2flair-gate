@@ -1,0 +1,49 @@
+[
+  {
+    "line": 1,
+    "page": 1,
+    "source": "red",
+    "replacement": "blue",
+    "old": {
+      "left": "Color:",
+      "target": "red",
+      "right": "."
+    },
+    "new": {
+      "left": "Color:",
+      "target": "blue",
+      "right": "."
+    }
+  },
+  {
+    "line": 1,
+    "page": 1,
+    "source": "small",
+    "replacement": "large",
+    "old": {
+      "left": "Size:",
+      "target": "small",
+      "right": "."
+    },
+    "new": {
+      "left": "Size:",
+      "target": "large",
+      "right": "."
+    }
+  },
+  {
+    "line": 3,
+    "page": 2,
+    "source": "u+v",
+    "replacement": "v+u",
+    "approx": true,
+    "old": {
+      "left": "u+v",
+      "target": "(8)"
+    },
+    "new": {
+      "left": "v+u",
+      "target": "(8)"
+    }
+  }
+]

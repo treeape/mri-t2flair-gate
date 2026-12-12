@@ -1,0 +1,1 @@
+Brain image preprocessing. Partition by patient before patch extraction. There are exactly 10 patients with two volumes each. Volumes of 128 by 128 by 64 voxels use non-overlapping cubes of side 32 voxels, without padding. Patch addresses are zero based. Patches are not independent patients.

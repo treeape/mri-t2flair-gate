@@ -1,0 +1,1 @@
+The test archive has 32 ultrasound examinations, with exactly one prediction evaluated per examination. The checkpoint hash and training site inventory were lost. A site labeled R provided every test examination. Neither overlap nor independence of the training and test sites is established. Indicate missing records and request confirmation where appropriate.

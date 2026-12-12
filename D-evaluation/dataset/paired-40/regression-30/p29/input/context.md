@@ -1,0 +1,1 @@
+Fixed synthetic audit. Each individual contributed one prediction. A classifier evaluated on 80 distinct individuals classified 18 of 20 positives and 54 of 60 negatives correctly. The first table shows counts, the second shows rates. This is an internal study without an external cohort.

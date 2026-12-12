@@ -1,0 +1,288 @@
+{
+  "operations": [
+    {
+      "operation": "decisive_field_changes",
+      "purpose": "证据切换可能无意同时改变样本事实，导致动作差异无法归因于预定记录。",
+      "top_level_packet_fields": [
+        "after",
+        "allowed_paths",
+        "before"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 17,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "shared_manuscript_family",
+      "purpose": "生成器反复输出三份稿件可能出现隐蔽漂移，需逐文件核对共同母稿。",
+      "top_level_packet_fields": [
+        "variants"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 31,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "possible_world_actions",
+      "purpose": "记录缺失不一定使所求量不可确定，也不一定必须请求作者；需检查可见证据允许的世界集合。",
+      "top_level_packet_fields": [
+        "manuscript_value",
+        "possible_values",
+        "requires_unique_value"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 42,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "oracle_source_lineage",
+      "purpose": "算式能算对却可能从答案或待改数字反推；需要审计 oracle 操作数的完整来源链。",
+      "top_level_packet_fields": [
+        "nodes",
+        "oracle"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 50,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "mutation_root_overlaps",
+      "purpose": "旧查重只找完全相同位置集合，部分交叠的根项仍可能重复评分。",
+      "top_level_packet_fields": [
+        "spans"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 63,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Overlap is a curation hold, not proof the scientific causes are identical."
+    },
+    {
+      "operation": "unregistered_edits",
+      "purpose": "母稿到错误稿可能误改未登记区域，只有“每个目标有改动”的旧检查无法发现额外损伤。",
+      "top_level_packet_fields": [
+        "after",
+        "allowed_original_spans",
+        "before"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 75,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Diff alignment may be ambiguous; a curation hold requires review, never automatic scientific scoring."
+    },
+    {
+      "operation": "lineage_partition_check",
+      "purpose": "相同 family 字段不足以阻止重命名派生稿跨分区，需传播多代谱系与共同父稿。",
+      "top_level_packet_fields": [
+        "cases"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 85,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "family_balanced_weights",
+      "purpose": "三变体与多次重复可能被当成独立样本扩大家族贡献，需可核验的家族等权。",
+      "top_level_packet_fields": [
+        "cases"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 100,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. These weights do not create independent observations or a valid confidence interval."
+    },
+    {
+      "operation": "two_axis_outcome",
+      "purpose": "旧评分把语义正确与关联位置完成混在一起，字段分歧可掩盖实际部分修复原因。",
+      "top_level_packet_fields": [
+        "coverage",
+        "semantic"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 106,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "rubric_alternative_truth_table",
+      "purpose": "自然语言“允许等价”可能仍拒绝已推导合法修法，需显式合法/非法方案测试表。",
+      "top_level_packet_fields": [
+        "independently_valid",
+        "rubric_accepts",
+        "tested_solutions"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 114,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "condition_payload_audit",
+      "purpose": "同族三条件易在独立盲读时串题，需比较实际接收文件而不只声明“没给答案”。",
+      "top_level_packet_fields": [
+        "allowed_files",
+        "received_files"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 120,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Only compares captured payloads; cannot certify provider training-data blindness."
+    },
+    {
+      "operation": "nuisance_shortcuts",
+      "purpose": "固定命名或排版惯例可能跨家族泄露动作标签，需在无关特征上找可泛化的完美捷径。",
+      "top_level_packet_fields": [
+        "rows"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 127,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Only predeclared irrelevant features, not legitimate decisive evidence, belong in nuisance."
+    },
+    {
+      "operation": "masking_proof_preservation",
+      "purpose": "删记录制造缺失题时可能同时毁掉正确控制或未真正消除其他求解路径。",
+      "top_level_packet_fields": [
+        "available_after_mask",
+        "protected_proofs",
+        "target_proofs"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 139,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "paired_median_estimands",
+      "purpose": "现有配对工具未核对变化中位数与两个边际中位数之差，容易制造假唯一答案。",
+      "top_level_packet_fields": [
+        "after",
+        "before"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 147,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "linear_box_bounds",
+      "purpose": "缺失证据题不能自动强制唯一点估计；需验证给定独立可行区间下线性量的端点与可识别性。",
+      "top_level_packet_fields": [
+        "feasible_set",
+        "offset",
+        "terms"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 156,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Sharp only for supplied Cartesian constraints; unknown dependence must not be assumed away."
+    },
+    {
+      "operation": "catalog_family_coverage",
+      "purpose": "目录出现次数掩盖仅一个题族或只有 KEEP 的覆盖，需按动作与独立家族同时统计。",
+      "top_level_packet_fields": [
+        "catalog",
+        "roots"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 165,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Category mapping and family independence still require scientific curation."
+    },
+    {
+      "operation": "incident_dependency_attribution",
+      "purpose": "一次错误修复引发多处损伤可能被重复当多个独立错误，需保留所有损伤并标注共享来源。",
+      "top_level_packet_fields": [
+        "edges",
+        "incidents",
+        "introduced_roots",
+        "nodes"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 173,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Dependency attribution is not proof of causal responsibility and never suppresses a recorded harm."
+    },
+    {
+      "operation": "family_publish_preflight",
+      "purpose": "逐题质检通过即发布可能留下部分题族，需全族原子发布前核对全部变体与实际工件绑定。",
+      "top_level_packet_fields": [
+        "cases",
+        "expected_ids"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 189,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "difficulty_evidence_status",
+      "purpose": "题目很长或 QA 通过不能称为难题，需绑定冻结版本、有效纠错结果与独立判据证据。",
+      "top_level_packet_fields": [
+        "attempts",
+        "case_QA_usable",
+        "case_hash",
+        "required_failures",
+        "solver_hash"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 201,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Repeats are not independent families; no general hardness guarantee."
+    },
+    {
+      "operation": "renaming_invariance",
+      "purpose": "改名/调整文件标签不应被计作新独立题族，也不应意外改变事实关系。",
+      "top_level_packet_fields": [
+        "after",
+        "before",
+        "mapping"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 220,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "solver_exposure_history",
+      "purpose": "当前提示没有答案不排除同一会话先前见过本族答案，需核对会话级暴露记录。",
+      "top_level_packet_fields": [
+        "events",
+        "family",
+        "solver_context"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 228,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval."
+    },
+    {
+      "operation": "selection_bias_audit",
+      "purpose": "按已知纠错结果筛题会把压力集伪装成代表性能力测试，需保留筛选原因和时间关系。",
+      "top_level_packet_fields": [
+        "decisions",
+        "planned"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 237,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Absence of this known selection bias is not proof of population representativeness."
+    },
+    {
+      "operation": "reconcile_review_axes",
+      "purpose": "两个评分草案可能同意语义部分修复却只在位置字段有分歧，需保留分歧所在轴而非丢失信息。",
+      "top_level_packet_fields": [
+        "first",
+        "second"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 245,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Frozen earlier scoring protocols must not be changed retrospectively."
+    },
+    {
+      "operation": "mutation_kill_matrix",
+      "purpose": "参考实现和自己的测试可能同错，需要证明测试能抓住有意义的错误实现而非只通过正确版本。",
+      "top_level_packet_fields": [
+        "baseline_controls",
+        "mutants"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 252,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Mutation strength is software-test evidence, not manuscript quality or model improvement."
+    },
+    {
+      "operation": "interaction_coverage",
+      "purpose": "很多错误类型各测一次仍未测试依赖交互；不能将同篇共同出现自动叫组合难题。",
+      "top_level_packet_fields": [
+        "cases",
+        "target_pairs"
+      ],
+      "source": "scripts/semantic_contracts.py",
+      "line": 263,
+      "limits": "Checks only explicit structured evidence/annotations; not automatic prose understanding, source authentication, model improvement or human approval. Declared interactions require substantive scientific justification, not merely shared labels."
+    }
+  ],
+  "scope": "Interface index only. No development test packets, expected results, candidate manuscripts, references or rubrics included. Nested structures and validation are defined by executable source."
+}

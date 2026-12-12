@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "论文审校 · 双页短稿示例",
+  "version": "0.4.0",
+  "description": "根据本地审校服务的建议，定位演示副本中的源码和 PDF，支持逐处修订与撤回。",
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://cn.overleaf.com/project/__PROJECT_ID__"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start",
+      "js": [
+        "editor.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://cn.overleaf.com/project/__PROJECT_ID__"
+      ],
+      "world": "ISOLATED",
+      "run_at": "document_idle",
+      "css": [
+        "selection.css"
+      ],
+      "js": [
+        "patch.js",
+        "short.js",
+        "pdf.js",
+        "panel.js",
+        "controller.js"
+      ]
+    }
+  ]
+}

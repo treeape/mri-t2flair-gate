@@ -1,0 +1,1 @@
+Two methods were evaluated on 20 paired simulated examinations. Method A made 2 errors and method B made 3. The error rates are descriptive and no inferential or clinical endpoint was evaluated. Simulated examinations were derived from distinct reference scans. The intended comparison is absolute percentage points.

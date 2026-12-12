@@ -1,0 +1,1 @@
+Surface distances were computed in world coordinates. A and B achieved 0.32 and 0.28 cm respectively for the 95th percentile Hausdorff distance (HD95), a loss. Report both distances in mm and their ordering. The first plot shows medians and the second shows the tail statistic. No clinical interpretation was attempted. Coordinates were in world space.

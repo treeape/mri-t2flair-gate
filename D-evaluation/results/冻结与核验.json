@@ -1,0 +1,43 @@
+{
+  "case_count": 40,
+  "inputs": 160,
+  "regression": 30,
+  "fresh": 10,
+  "source": "https://github.com/ChenZiHong-Gavin/paper-prompt/blob/1f22c7f53fdaf6989107a5870b3f837497963f9e/5-%E7%BF%BB%E8%AF%91%E4%B8%8E%E6%B6%A6%E8%89%B2/%E4%B8%80%E8%87%B4%E6%80%A7%E6%A3%80%E6%9F%A5.txt",
+  "external_sha256": "d5024c3cd12d1a0efd6c26fee5b92fbf08f5168d0bda24f6d016c5c66516cce6",
+  "external_adapted_lf_sha256": "e226c1fe4bb9faff07868609a0bf66cdccd5c1d720d604757763812564a9b177",
+  "package_sha256": "a1a61d238224c073c5ed290793a90db9bb776d594c6845c1025b0a4b9f27bacd",
+  "version": "0.3.2",
+  "loaded": {
+    "SKILL.md": "d25bdc2337fb049bea441e7ab29b950ead3f3b434c91d4f51f0db850ab5e4d70",
+    "references/audit_rules.md": "397d70e8972938416e2b2b1b23f02c5af3a50f6cd5bc760619f958a85d153c6b",
+    "references/report_contract.md": "4f8235a9bc6cda7baa7bd4713052b0d913fffdbcd704f54c5e0fcc3edd03152f",
+    "references/project_evidence.md": "955100865af24b506695225da1d11bfc76efc221d293b3b7d279b0f0c320e5d1"
+  },
+  "plain_start": "2026-12-13T03:06:08.280708+08:00",
+  "public_start": "2026-12-13T03:42:06.587119+08:00",
+  "solver_requests": 120,
+  "review_requests": 160,
+  "requested_model": "gpt-6-astra",
+  "reasoning": "high",
+  "returned_model": null,
+  "tools": 0,
+  "human_approval": false,
+  "official": false,
+  "original_and_reference_compiles": 80,
+  "revised_compiles": 120,
+  "review_evidence_checks": 160,
+  "task_mode": "text-only, shared host, 600 s timeout, max 4 concurrent per batch",
+  "plan_hashes": [
+    "4fc02b660a10a83ad135bfd98ce99284fe79ae50acc73d8fa4c2213ba6b79f34",
+    "e17054f30e4c673a21e02ba881195779c219831032f2fe7fc54ac5d5fb0f530b"
+  ],
+  "hosts": {
+    "effect01_cd_run.py": "a2f8cd7586632b47f8fc3315d197cf59981bcf2cb9526bd4bfe63019127dd5a2",
+    "effect01_cd_judge.py": "a10016fcb2769ae556d4ec512903ef1ee195f3e8bba12c3565be01d88e8608f1",
+    "run_public_development.py": "e126fd1190ed3a6b06f049bc75c2aee8b7decea16472fdbeb4ba429f6ef9630b",
+    "check_output.py": "07756bbdf736a485852f12926df7496caf066035ae04da7bbebd57bd7320b47d",
+    "measure.py": "85dddd5cf153aa41a83204b9e60bdc014383170ad97a9a161cee03c755e6fb5c"
+  },
+  "inputs_zip": "62636f5c9060671f7459e3dbb734bac5174b072e5e8ed1d1223a3df153e0355f"
+}

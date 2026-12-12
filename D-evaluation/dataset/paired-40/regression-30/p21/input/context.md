@@ -1,0 +1,1 @@
+Two calibration bins contain 90 and 10 cases. Absolute gaps between the empirical rates and the mean predicted probabilities are 0.02 and 0.20. ECE stands for expected calibration error, weighted by bin size. Show the result as a percentage. The audit uses a reliability plot followed by a histogram. No threshold or decision utility was evaluated.

@@ -1,0 +1,14 @@
+﻿case,method,review,kind,id,bound
+p02,public,secondary,false_positive,K02,1
+p09,public,primary,new_error,R02,1
+p09,public,secondary,new_error,R02,1
+p19,public,primary,false_positive,R03,1
+p19,public,secondary,false_positive,R03,1
+p20,public,primary,false_positive,R04,1
+p21,public,primary,false_positive,K02,1
+p21,public,secondary,false_positive,K02,1
+p23,public,secondary,false_positive,R03,1
+p29,public,primary,false_positive,K03,1
+p29,public,secondary,false_positive,K03,1
+p37,public,primary,false_positive,K01,1
+p37,public,secondary,false_positive,K01,1

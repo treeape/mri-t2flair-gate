@@ -1,0 +1,1 @@
+All scans were volumetric. The Dice overlap is twice the shared voxel count divided by the sum of both mask sizes. Training: 84 participants. Validation: 12. Test: all remaining participants out of 120. Allocation preceded slice extraction and was by participant. Larger overlap is preferred. Surface distances were measured in mm. Retain the split unit and metric definitions.

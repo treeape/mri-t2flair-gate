@@ -1,0 +1,135 @@
+{
+  "type": "object",
+  "properties": {
+    "revised_files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "string",
+          "enum": [
+            "1.0"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "audit-fix",
+            "overleaf-edit"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "partial",
+            "failed"
+          ]
+        },
+        "changed_files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "FIXED": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "before": {
+                "type": "string"
+              },
+              "after": {
+                "type": "string"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "before",
+              "after",
+              "evidence",
+              "summary"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "AUTHOR_TODO": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "missing_evidence": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "file",
+              "question",
+              "reason",
+              "missing_evidence"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "UNKNOWN": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "mode",
+        "status",
+        "changed_files",
+        "FIXED",
+        "AUTHOR_TODO",
+        "UNKNOWN"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "revised_files",
+    "report"
+  ],
+  "additionalProperties": false
+}

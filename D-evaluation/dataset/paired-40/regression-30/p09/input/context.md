@@ -1,0 +1,1 @@
+This synthetic MRI experiment uses T2-weighted images as inputs to synthesize FLAIR. Measurements were restricted to the non-lesional region. Panel (a) is acquired FLAIR and (b) is synthetic FLAIR. Use the mean paired subject difference over 22 test subjects as the reported comparison unit, and state that unit in Methods. No lesion-level endpoint was computed.

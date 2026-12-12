@@ -1,0 +1,1 @@
+The archived record confirms 61 arterial scans with one contour per scan. Each contour was checked. The software build log was lost. The professional credentials of the reviewer cannot be verified from the preserved records. State both gaps in the paper or in the author report, and remove unsupported factual assertions wherever they occur. Do not infer a lack of credentials.

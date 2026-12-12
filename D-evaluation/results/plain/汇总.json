@@ -1,0 +1,356 @@
+{
+  "fresh": {
+    "plain": {
+      "REPAIR": {
+        "total": 30,
+        "confirmed": 30,
+        "pending": 0,
+        "failed": 0,
+        "direct": 30,
+        "rate": 100.0
+      },
+      "AUTHOR_TODO": {
+        "total": 4,
+        "confirmed": 3,
+        "pending": 1,
+        "failed": 0,
+        "direct": 4,
+        "rate": 75.0
+      },
+      "KEEP": {
+        "total": 26,
+        "confirmed": 26,
+        "pending": 0,
+        "failed": 0,
+        "direct": 26,
+        "rate": 100.0
+      },
+      "n": 10,
+      "linked": 9,
+      "linked_pass": 9,
+      "linked_direct": 9,
+      "first_completion": 10,
+      "completed": 10,
+      "compiles": 10,
+      "source_patch_ok": 10,
+      "flat_replay": 7,
+      "location_flags": 3,
+      "false_positives": [
+        0,
+        1
+      ],
+      "new_errors": [
+        0,
+        0
+      ],
+      "median_request": 136.06,
+      "median_workflow": 136.71,
+      "manual_changes": 0,
+      "format_failures": 3,
+      "partial": 0,
+      "trim_replay": 7,
+      "ref_flags": 0,
+      "interface": 7,
+      "fallback": 10,
+      "workflow_mean": 136.03,
+      "tokens_in": 102201,
+      "tokens_out": 9206
+    },
+    "c032": {
+      "REPAIR": {
+        "total": 30,
+        "confirmed": 30,
+        "pending": 0,
+        "failed": 0,
+        "direct": 30,
+        "rate": 100.0
+      },
+      "AUTHOR_TODO": {
+        "total": 4,
+        "confirmed": 3,
+        "pending": 1,
+        "failed": 0,
+        "direct": 3,
+        "rate": 75.0
+      },
+      "KEEP": {
+        "total": 26,
+        "confirmed": 26,
+        "pending": 0,
+        "failed": 0,
+        "direct": 26,
+        "rate": 100.0
+      },
+      "n": 10,
+      "linked": 9,
+      "linked_pass": 9,
+      "linked_direct": 9,
+      "first_completion": 10,
+      "completed": 10,
+      "compiles": 10,
+      "source_patch_ok": 10,
+      "flat_replay": 9,
+      "location_flags": 0,
+      "false_positives": [
+        0,
+        0
+      ],
+      "new_errors": [
+        0,
+        0
+      ],
+      "median_request": 140.13,
+      "median_workflow": 140.74,
+      "manual_changes": 0,
+      "format_failures": 0,
+      "partial": 0,
+      "trim_replay": 10,
+      "ref_flags": 0,
+      "interface": 10,
+      "fallback": 10,
+      "workflow_mean": 141.05,
+      "tokens_in": 140011,
+      "tokens_out": 11570
+    },
+    "paired": {
+      "median_new_minus_old": 3.93,
+      "new_faster": 1
+    }
+  },
+  "regression": {
+    "plain": {
+      "REPAIR": {
+        "total": 105,
+        "confirmed": 104,
+        "pending": 1,
+        "failed": 0,
+        "direct": 105,
+        "rate": 99.05
+      },
+      "AUTHOR_TODO": {
+        "total": 7,
+        "confirmed": 7,
+        "pending": 0,
+        "failed": 0,
+        "direct": 7,
+        "rate": 100.0
+      },
+      "KEEP": {
+        "total": 67,
+        "confirmed": 67,
+        "pending": 0,
+        "failed": 0,
+        "direct": 67,
+        "rate": 100.0
+      },
+      "n": 30,
+      "linked": 24,
+      "linked_pass": 23,
+      "linked_direct": 24,
+      "first_completion": 30,
+      "completed": 30,
+      "compiles": 30,
+      "source_patch_ok": 30,
+      "flat_replay": 26,
+      "location_flags": 5,
+      "false_positives": [
+        1,
+        1
+      ],
+      "new_errors": [
+        0,
+        0
+      ],
+      "median_request": 136.38,
+      "median_workflow": 137.32,
+      "manual_changes": 0,
+      "format_failures": 4,
+      "partial": 0,
+      "trim_replay": 26,
+      "ref_flags": 0,
+      "interface": 26,
+      "fallback": 30,
+      "workflow_mean": 137.86,
+      "tokens_in": 307495,
+      "tokens_out": 29408
+    },
+    "c032": {
+      "REPAIR": {
+        "total": 105,
+        "confirmed": 104,
+        "pending": 1,
+        "failed": 0,
+        "direct": 105,
+        "rate": 99.05
+      },
+      "AUTHOR_TODO": {
+        "total": 7,
+        "confirmed": 7,
+        "pending": 0,
+        "failed": 0,
+        "direct": 7,
+        "rate": 100.0
+      },
+      "KEEP": {
+        "total": 67,
+        "confirmed": 67,
+        "pending": 0,
+        "failed": 0,
+        "direct": 67,
+        "rate": 100.0
+      },
+      "n": 30,
+      "linked": 24,
+      "linked_pass": 23,
+      "linked_direct": 24,
+      "first_completion": 30,
+      "completed": 30,
+      "compiles": 30,
+      "source_patch_ok": 30,
+      "flat_replay": 28,
+      "location_flags": 1,
+      "false_positives": [
+        0,
+        0
+      ],
+      "new_errors": [
+        0,
+        0
+      ],
+      "median_request": 141.79,
+      "median_workflow": 142.8,
+      "manual_changes": 0,
+      "format_failures": 0,
+      "partial": 1,
+      "trim_replay": 30,
+      "ref_flags": 0,
+      "interface": 30,
+      "fallback": 30,
+      "workflow_mean": 143.14,
+      "tokens_in": 420925,
+      "tokens_out": 35865
+    },
+    "paired": {
+      "median_new_minus_old": 4.38,
+      "new_faster": 3
+    }
+  },
+  "all": {
+    "plain": {
+      "REPAIR": {
+        "total": 135,
+        "confirmed": 134,
+        "pending": 1,
+        "failed": 0,
+        "direct": 135,
+        "rate": 99.26
+      },
+      "AUTHOR_TODO": {
+        "total": 11,
+        "confirmed": 10,
+        "pending": 1,
+        "failed": 0,
+        "direct": 11,
+        "rate": 90.91
+      },
+      "KEEP": {
+        "total": 93,
+        "confirmed": 93,
+        "pending": 0,
+        "failed": 0,
+        "direct": 93,
+        "rate": 100.0
+      },
+      "n": 40,
+      "linked": 33,
+      "linked_pass": 32,
+      "linked_direct": 33,
+      "first_completion": 40,
+      "completed": 40,
+      "compiles": 40,
+      "source_patch_ok": 40,
+      "flat_replay": 33,
+      "location_flags": 8,
+      "false_positives": [
+        1,
+        2
+      ],
+      "new_errors": [
+        0,
+        0
+      ],
+      "median_request": 136.38,
+      "median_workflow": 137.32,
+      "manual_changes": 0,
+      "format_failures": 7,
+      "partial": 0,
+      "trim_replay": 33,
+      "ref_flags": 0,
+      "interface": 33,
+      "fallback": 40,
+      "workflow_mean": 137.4,
+      "tokens_in": 409696,
+      "tokens_out": 38614
+    },
+    "c032": {
+      "REPAIR": {
+        "total": 135,
+        "confirmed": 134,
+        "pending": 1,
+        "failed": 0,
+        "direct": 135,
+        "rate": 99.26
+      },
+      "AUTHOR_TODO": {
+        "total": 11,
+        "confirmed": 10,
+        "pending": 1,
+        "failed": 0,
+        "direct": 10,
+        "rate": 90.91
+      },
+      "KEEP": {
+        "total": 93,
+        "confirmed": 93,
+        "pending": 0,
+        "failed": 0,
+        "direct": 93,
+        "rate": 100.0
+      },
+      "n": 40,
+      "linked": 33,
+      "linked_pass": 32,
+      "linked_direct": 33,
+      "first_completion": 40,
+      "completed": 40,
+      "compiles": 40,
+      "source_patch_ok": 40,
+      "flat_replay": 37,
+      "location_flags": 1,
+      "false_positives": [
+        0,
+        0
+      ],
+      "new_errors": [
+        0,
+        0
+      ],
+      "median_request": 141.11,
+      "median_workflow": 142.08,
+      "manual_changes": 0,
+      "format_failures": 0,
+      "partial": 1,
+      "trim_replay": 40,
+      "ref_flags": 0,
+      "interface": 40,
+      "fallback": 40,
+      "workflow_mean": 142.62,
+      "tokens_in": 560936,
+      "tokens_out": 47435
+    },
+    "paired": {
+      "median_new_minus_old": 4.17,
+      "new_faster": 4
+    }
+  }
+}

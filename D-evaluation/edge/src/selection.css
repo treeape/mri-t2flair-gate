@@ -1,0 +1,23 @@
+#ide-redesign-editor-panel .cm-editor[data-medai-selected] .cm-selectionBackground {
+  background: #087c79 !important;
+  box-shadow: 0 0 0 2px #56e5c3 !important;
+  border-radius: 2px;
+}
+#ide-redesign-editor-panel .cm-editor[data-medai-selected] .cm-content ::selection {
+  background: #087c79 !important;
+  color: #fff !important;
+}
+.pdfjs-viewer-inner .page > .medai-pdf-hit {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+  user-select: none;
+  box-sizing: border-box;
+  border-radius: 2px;
+  background: rgba(34, 211, 164, .28);
+  box-shadow: 0 0 0 2px #038563, 0 0 0 4px #ffffffa8;
+}
+.pdfjs-viewer-inner .page > .medai-pdf-hit.medai-pdf-previous {
+  background: rgba(255, 184, 62, .32);
+  box-shadow: 0 0 0 2px #c57410, 0 0 0 4px #ffffffa8;
+}

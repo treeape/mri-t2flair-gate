@@ -1,0 +1,11 @@
+﻿method,metric,n,median,minimum,p90,maximum
+public,request_s,40,139.531,123.515,146.744,520.183
+public,workflow_s,40,140.355,124.101,147.776,520.932
+public,compile_s,40,0.68,0.465,0.801,0.848
+public,fallback_after_s,40,111.519,111.223,111.964,112.124
+public,post_fallback_s,40,27.881,12.152,35.271,408.298
+c032,request_s,40,141.114,124.147,149.191,153.279
+c032,workflow_s,40,142.076,124.635,150.064,154.201
+c032,compile_s,40,0.655,0.352,0.828,0.852
+c032,fallback_after_s,40,111.639,111.269,111.912,112.039
+c032,post_fallback_s,40,29.458,12.77,37.672,41.845

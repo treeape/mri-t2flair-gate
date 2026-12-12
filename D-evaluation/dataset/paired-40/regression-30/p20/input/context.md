@@ -1,0 +1,1 @@
+A training-only reference set fixes the mean mu and positive standard deviation sigma separately for each of three channels. X stores 64 rows, 48 columns, then color channels. A vector of three means is broadcast over both spatial dimensions. Equation 1 centers and equation 2 standardizes. Cite the synthetic Norm memo for both operations. Color memo describes color ordering only.

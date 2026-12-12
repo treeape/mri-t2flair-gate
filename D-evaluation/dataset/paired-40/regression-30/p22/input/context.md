@@ -1,0 +1,1 @@
+Isotropic in-plane spacing equals 0.8 mm. No interpolation was used. Slice spacing is 2.5 mm. N counts labeled voxels. The slice index starts at 1 and covers exactly 48 slices. The mask has 62500 positive voxels. Keep the equations for voxel volume followed by total volume, cross-reference the total, and express the total in mL at both locations.
