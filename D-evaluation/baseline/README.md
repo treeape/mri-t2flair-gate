@@ -1,6 +1,6 @@
 # 公开基线从哪里来
 
-主对照使用 ChenZiHong-Gavin 的 [paper-prompt · 一致性检查](https://github.com/ChenZiHong-Gavin/paper-prompt/blob/1f22c7f53fdaf6989107a5870b3f837497963f9e/5-%E7%BF%BB%E8%AF%91%E4%B8%8E%E6%B6%A6%E8%89%B2/%E4%B8%80%E8%87%B4%E6%80%A7%E6%A3%80%E6%9F%A5.txt)。该模板审查术语、数学与符号、图表、引用和论证，包含数值及证据核对，适合检验跨文件问题。原模板以检查报告和建议为输出。我们只将第 3 节替换为[本组统一的输出要求](第3节替换内容.txt)，以便直接检查实际修订稿。第 1、2、4、5、6 节逐字保留。称为“公开提示词（输出适配）”。未加入本组医学规则或题目答案。
+主对照使用 ChenZiHong-Gavin 的 [paper-prompt · 一致性检查](https://github.com/ChenZiHong-Gavin/paper-prompt/blob/1f22c7f53fdaf6989107a5870b3f837497963f9e/5-%E7%BF%BB%E8%AF%91%E4%B8%8E%E6%B6%A6%E8%89%B2/%E4%B8%80%E8%87%B4%E6%80%A7%E6%A3%80%E6%9F%A5.txt)。该模板审查术语、数学与符号、图表、引用和论证，包含数值及证据核对，适合检验跨文件问题。原模板以检查报告和建议为输出。我们只将第 3 节替换为[本组统一的输出要求](section3_replacement.txt)，以便直接检查实际修订稿。第 1、2、4、5、6 节逐字保留。称为“公开提示词（输出适配）”。未加入本组医学规则或题目答案。
 
 - 固定提交为 1f22c7f53fdaf6989107a5870b3f837497963f9e。核查 [README](https://github.com/ChenZiHong-Gavin/paper-prompt/blob/1f22c7f53fdaf6989107a5870b3f837497963f9e/README.md) 和[原始文件](https://raw.githubusercontent.com/ChenZiHong-Gavin/paper-prompt/1f22c7f53fdaf6989107a5870b3f837497963f9e/5-%E7%BF%BB%E8%AF%91%E4%B8%8E%E6%B6%A6%E8%89%B2/%E4%B8%80%E8%87%B4%E6%80%A7%E6%A3%80%E6%9F%A5.txt)。
 - 上游原始文件 SHA-256 为 d5024c3cd12d1a0efd6c26fee5b92fbf08f5168d0bda24f6d016c5c66516cce6。

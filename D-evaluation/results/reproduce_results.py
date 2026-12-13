@@ -1,4 +1,4 @@
-"""只使用标准库，离线复算普通提示词与 v0.3.2 在两批稿件上的结果。"""
+"""只使用标准库，离线复算公开提示词与 v0.3.2 在两批稿件上的结果。"""
 from pathlib import Path
 from statistics import median
 from collections import Counter
@@ -6,10 +6,10 @@ import csv,json,sys
 base=Path(__file__).resolve().parent
 def read(name):
  with (base/(name+'.csv')).open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
-items=read('匿名逐项判定');scores=read('逐题统计');timings=read('逐题计时');locations=read('修改位置');replay=read('仅按报告回放');transport=read('空响应记录')
+items=read('anonymous_item_ratings');scores=read('case_statistics');timings=read('case_timings');locations=read('edit_locations');replay=read('report_only_replay');transport=read('empty_responses')
 assert [len(t) for t in (items,scores,timings,locations,replay)]==[478,80,80,80,80]
 assert len({(r['case'],r['method'],r['item'])for r in items})==478
-ctx=read('去除重复上下文后回放')
+ctx=read('trimmed_context_replay')
 assert len(ctx)==80
 def get(rows,scope,m):return [x for x in rows if x['case'] in cases and x['method']==m]
 def sumcol(rows,name):return sum(int(x[name])for x in rows)
@@ -17,7 +17,7 @@ results={}
 for scope,n,kinds,start in [('fresh',10,[30,4,26],31),('regression',30,[105,7,67],1),('all',40,[135,11,93],1)]:
  cases=['p%02d'%i for i in range(start,start+n)]
  block={}
- for arm in ['plain','c032']:
+ for arm in ['public','c032']:
   group,ts,loc,refs,roots=[get(z,scope,arm)for z in (scores,timings,locations,replay,items)]
   for rows in group,ts,loc,refs:assert sorted(x['case']for x in rows)==cases
   assert len(roots)==sum(kinds)
@@ -54,10 +54,10 @@ for scope,n,kinds,start in [('fresh',10,[30,4,26],31),('regression',30,[105,7,67
   print(scope,arm,'确认修正',s['REPAIR'],'缺证据',s['AUTHOR_TODO'],'保留',s['KEEP'],'报告回放',s['flat_replay'])
  if cases:
   dt=lambda c,m:float(next(r['request_s']for r in timings if r['case']==c and r['method']==m))
-  delta=[dt(c,'c032')-dt(c,'plain')for c in cases]
+  delta=[dt(c,'c032')-dt(c,'public')for c in cases]
   block['paired']=dict(median_new_minus_old=round(median(delta),2),new_faster=sum(d<0 for d in delta))
  results[scope]=block
-out=base/'汇总.json'
+out=base/'summary.json'
 if '--generate' in sys.argv:out.write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding='utf8')
 assert results==json.loads(out.read_text(encoding='utf-8-sig'))
 print('478 条逐项判定与 80 份输出核对通过。fresh 为新增题，regression 为回归题。')

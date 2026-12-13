@@ -1,14 +1,16 @@
 # 医学 AI 论文审校的同题对照
 
+[审改后的论文源码、同版 PDF 和写作 Skill](delivery/README.md)
+
 ## 课程报告第 3.2 节（38 份短稿）
 
-下载并完整解压本版本的项目 ZIP，在含有 `复算主表.py` 和 `results` 的 `D-evaluation` 文件夹中打开终端。使用 Python 3.9 或更高版本执行以下命令，无需安装其他依赖。
+下载并完整解压本版本的项目 ZIP，在含有 `reproduce_table.py` 和 `results` 的 `D-evaluation` 文件夹中打开终端。使用 Python 3.9 或更高版本执行以下命令，无需安装其他依赖。
 
 ~~~sh
-python 复算主表.py
+python reproduce_table.py
 ~~~
 
-[复算脚本](复算主表.py)读取下方原始评测的四份 CSV，离线重算报告的五项指标。评审后，两组都按整题排除配对人数要求有歧义的 P19 和审核者资质表述有争议的 P39。剩余 38 份短稿中，基线组正确修正 130/131 项，本组写作 Skill 正确修正 131/131 项。两轮评审针对同一批改稿，误报数分轮列出。没有重新生成改稿或更改原始评分。
+[复算脚本](reproduce_table.py)读取下方原始评测的四份 CSV，离线重算报告的五项指标。评审后，两组都按整题排除配对人数要求有歧义的 P19 和审核者资质表述有争议的 P39。剩余 38 份短稿中，基线组正确修正 130/131 项，本组写作 Skill 正确修正 131/131 项。两轮评审针对同一批改稿，误报数分轮列出。没有重新生成改稿或更改原始评分。
 
 ## 原始评测（40 份短稿）
 
@@ -27,8 +29,8 @@ python 复算主表.py
 在项目根目录使用 Python 3.10 或更高版本执行以下两条命令。只需标准库，不调用模型。两次比较共享同一批 Skill 改稿。
 
 ~~~sh
-python D-evaluation/results/复算统计.py
-python D-evaluation/results/plain/复算统计.py
+python D-evaluation/results/reproduce_results.py
+python D-evaluation/results/plain/reproduce_results.py
 ~~~
 
 - [主要结果和局限](results/README.md)与[补充对照](results/plain/README.md)
@@ -36,4 +38,4 @@ python D-evaluation/results/plain/复算统计.py
 - [出题 Skill 规则和代码](seeder/README.md)与[40 份合成教学输入](dataset/README.md)。公开材料不能再作为未见试题。
 - [Edge 审校侧栏代码与测试](edge/README.md)。课堂实录使用写作 Skill v0.3.0 和另一份两页示例。该示例未计入上表。
 
-此目录仅供教学复查。课程提交的写作 Skill、演示稿、视频及非公开材料另行保管。
+演示稿、视频及组内工作记录另行保管。

@@ -1,6 +1,6 @@
 """复算课程报告第 3.2 节主表。Python 3.9+，只读，无网络请求。
 
-在解压后的 D-evaluation 目录运行 python 复算主表.py。
+在解压后的 D-evaluation 目录运行 python reproduce_table.py。
 原始记录覆盖 40 题。按报告的规则排除 P19、P39 后，再比较两种方法。
 """
 from pathlib import Path
@@ -27,10 +27,10 @@ def read(name):
 
 
 def calculate():
-    items = read("匿名逐项判定")
-    timings = read("逐题计时")
-    events = read("事件核对")
-    scores = read("逐题统计")
+    items = read("anonymous_item_ratings")
+    timings = read("case_timings")
+    events = read("event_checks")
+    scores = read("case_statistics")
     check(
         len(items) == len({(x["case"], x["method"], x["item"]) for x in items}) == 478,
         "原始判定有缺失或重复",
