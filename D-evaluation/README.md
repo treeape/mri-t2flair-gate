@@ -36,6 +36,6 @@ python D-evaluation/results/plain/reproduce_results.py
 - [主要结果和局限](results/README.md)与[补充对照](results/plain/README.md)
 - [公开提示词出处和适配](baseline/README.md)
 - [出题 Skill 规则和代码](seeder/README.md)与[40 份合成教学输入](dataset/README.md)。公开材料不能再作为未见试题。
-- [Edge 审校侧栏代码与测试](edge/README.md)。课堂实录使用写作 Skill v0.3.0 和另一份两页示例。该示例未计入上表。
+- [Edge 审校侧栏代码与测试](edge/README.md)。公开代码对应中文录屏中的初版侧栏。中文录屏使用写作 Skill v0.3.0，英文录屏使用 v0.3.2 和双语侧栏。两次演示使用同一份两页教学稿，未计入上表。
 
 演示稿、视频及组内工作记录另行保管。

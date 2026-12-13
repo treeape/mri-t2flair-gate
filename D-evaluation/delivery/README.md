@@ -11,11 +11,15 @@
 
 ## 编译论文
 
-在 Overleaf 选择 New Project，再选择 Upload Project，直接上传 T2w_FLAIR_Overleaf.zip。主文件选 main.tex，编译器选 XeLaTeX，参考文献由 BibTeX 处理。点击 Recompile，核对生成的 PDF 是否与本目录中的 10 页论文一致，重点检查图表编号和文献引用。
+1. 下载 [T2w_FLAIR_Overleaf.zip](T2w_FLAIR_Overleaf.zip)，保留压缩格式。在 Overleaf 选择 **New Project → Existing project (.zip)**，上传该文件。
+2. 将主文件设为 `main.tex`，编译器设为 **pdfLaTeX**。本组使用 TeX Live 2026 和 BibTeX。
+3. 点击 **Recompile**。生成的论文应有 10 页，含参考文献。请对照[审改稿 PDF](T2w_FLAIR_Revised.pdf) 核对图表、公式和文献引用。
+
+本次更新只更正了源码包内 README.txt 中的编译器名称。论文正文、图表和参考文献均未改动。
 
 ## 使用写作 Skill
 
-在支持 .skill 的环境中导入 medai-tex-audit.skill。也可将下载文件的副本改为 .zip，解压后让模型读取 medai-tex-audit/SKILL.md，并按同目录 README.md 调用。独立评测使用 v0.3.2，演示录屏使用 v0.3.0。二者使用不同的稿件。
+在支持 .skill 的环境中导入 medai-tex-audit.skill。也可将下载文件的副本改为 .zip，解压后让模型读取 medai-tex-audit/SKILL.md，并按同目录 README.md 调用。独立评测和英文录屏使用 v0.3.2，中文录屏使用 v0.3.0。两次录屏使用同一份两页教学稿，该稿未纳入评测。
 
 ## 复算 38 份测试稿件的结果
 
